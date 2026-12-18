@@ -7,20 +7,20 @@ permissions:
   contents: write
 jobs:
   import:
-    if: github.event.before == '0f58b77f565c39f6ee554ddf293876ec466bc19e'
+    if: github.event.before == 'e572ed6c099342874dd4b4c2079af5ee06721dc6'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Verify and unpack source
         run: |
           set -eu
-          curl -fsSL --retry 3 'https://github.com/ychanminyun/remax-yc-office-handoff/releases/download/v1.0.0/YC-Office-Handoff.zip' -o /tmp/site.zip
-          echo 'b1281b0deccfaec9c028786e75130717b27d2c5eb91fb9fb4b76a17bf0647c5c  /tmp/site.zip' | sha256sum -c -
+          curl -fsSL --retry 3 'https://github.com/ychanminyun/remax-yc-office-handoff/releases/download/v1.1.0/YC-Office-Handoff.zip' -o /tmp/site.zip
+          echo 'e3b2a30106eee94713f4b32c58ba34f741ceb5f2ca76fa535b100dbed7f47757  /tmp/site.zip' | sha256sum -c -
           unzip -q /tmp/site.zip -d /tmp/source
           cp -a /tmp/source/YC-Office-Handoff/. ./
           test -f MIGRATION-PROMPT.ko.md
           git add -f .
           git config user.name 'YC Office'
           git config user.email 'yc-office@users.noreply.github.com'
-          git commit -m 'Publish verified YC Office source, artwork and migration guide'
+          git commit -m 'Publish office settings v2 and Bridge 0.9.1'
           git push origin HEAD:main
