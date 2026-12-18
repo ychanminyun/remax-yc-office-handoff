@@ -199,6 +199,7 @@ test("handoff exports office settings for HQ and restores them only on an enable
   await source.DB.prepare("INSERT INTO office_agent_profiles VALUES(?,?,?,1)").bind("yt", "agent-a", JSON.stringify(fixture)).run();
   assert.equal((await request(source, route)).status, 401);
   assert.equal((await request(source, route, teamSession)).status, 403);
+  await source.DB.prepare("INSERT OR REPLACE INTO office_agent_roster VALUES('hq','[]')").run();
   const downloaded = await request(source, route, sourceAdmin);
   assert.match(downloaded.headers.get("content-disposition"), /settings\.private\.json/);
   const backup = await downloaded.json();
@@ -207,6 +208,8 @@ test("handoff exports office settings for HQ and restores them only on an enable
   for (const {team,rooms} of backup.tables.office_floor_snapshot) {
     const agents=JSON.parse(rooms).flatMap(r=>r.agents);
     assert.ok(agents.length>0);
+    const roster=JSON.parse(backup.tables.office_agent_roster.find(r=>r.team===team).agents);
+    assert.deepEqual(roster.map(a=>a.id).sort(),agents.map(a=>a.id).sort());
     for(const agent of agents){
       const match=r=>r.team===team&&r.agent===agent.id;
       assert.ok(["auto","chatgpt","claude"].includes(agent.ai));

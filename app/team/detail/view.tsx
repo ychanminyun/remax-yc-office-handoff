@@ -209,7 +209,7 @@ export function TeamDetailView({ tab }: { tab: TeamTab }) {
           <span
             style={{ display: "inline-flex", gap: 10, alignItems: "center" }}
           >
-            {a.name} <StatusChip status={agentStatus(org, a.id)} />
+            {a.name} {!isContentTeam(team) && <StatusChip status={agentStatus(org, a.id)} />}
           </span>
         }
       />

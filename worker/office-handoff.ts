@@ -41,19 +41,26 @@ async function completeSettings(db: Database, rows: Rows) {
     const serialized = JSON.stringify(layout);
     if (existing) existing.rooms = serialized;
     else rows.office_floor_snapshot.push({team,rooms:serialized,revision:crypto.randomUUID()});
-    const departments = staffDepartments(rooms);
-    const ensure = (table:string,column:string,value:unknown) => {
-      if (!rows[table].some(r=>r.team===team)) rows[table].push({team,[column]:JSON.stringify(value)});
-    };
-    ensure("office_staff_directory","departments",departments);
-    ensure("office_agent_roster","agents",departments.flatMap(d=>d.agents.map(({id,name})=>({id,name}))));
-    ensure("office_prompt_department_layout","departments",departments.map(({id,name})=>({id,name})));
+    syncDirectory(rows,team,rooms);
   }
   for (const [table,records] of Object.entries(rows)) {
     const keys = Object.keys(tables[table].columns).slice(0,tables[table].key);
     records.sort((a,b)=>{for(const k of keys)if(a[k]!==b[k])return String(a[k])<String(b[k])?-1:1;return 0;});
   }
   return generated;
+}
+
+// These three directory views derive from the same floor revision as the layout save.
+function syncDirectory(rows:Rows, team:string, rooms:Room[]) {
+  const departments = staffDepartments(rooms);
+  const set = (table:string,column:string,value:unknown) => {
+    const record = rows[table].find(r=>r.team===team);
+    if (record) record[column]=JSON.stringify(value);
+    else rows[table].push({team,[column]:JSON.stringify(value)});
+  };
+  set("office_staff_directory","departments",departments);
+  set("office_agent_roster","agents",departments.flatMap(d=>d.agents.map(({id,name})=>({id,name}))));
+  set("office_prompt_department_layout","departments",departments.map(({id,name})=>({id,name})));
 }
 
 function complete(rows:Rows) {
@@ -153,6 +160,13 @@ export async function officeHandoff(req: Request, db: Database, allowImport: boo
   if ((!legacy && imported?.format !== format) || !imported || !imported.tables ||
       Object.keys(imported.tables).length !== Object.keys(tables).length) return invalid();
 
+  if (!legacy) {
+    const data=imported.tables as Rows;
+    if (!complete(data)) return invalid();
+    try {
+      for(const row of data.office_floor_snapshot) syncDirectory(data,String(row.team),JSON.parse(String(row.rooms)));
+    } catch { return invalid(); }
+  }
   const writes = [];
   const counts: Record<string, number> = {};
   for (const [table, spec] of Object.entries(tables)) {
@@ -179,7 +193,7 @@ export async function officeHandoff(req: Request, db: Database, allowImport: boo
       writes.push(db.prepare(query).bind(...columns.map(column => row[column])));
     }
   }
-  if (!legacy && !complete(imported.tables as Rows)) return invalid();
+
   if (!writes.length) return invalid();
   try { await db.batch(writes); }
   catch { return Response.json({ error: "설정 백업을 적용하지 못했어요." }, { status: 409, headers }); }
