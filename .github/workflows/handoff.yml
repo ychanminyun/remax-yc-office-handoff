@@ -1,0 +1,26 @@
+name: Import verified YC Office release
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/handoff.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.event.before == '0f58b77f565c39f6ee554ddf293876ec466bc19e'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and unpack source
+        run: |
+          set -eu
+          curl -fsSL --retry 3 'https://github.com/ychanminyun/remax-yc-office-handoff/releases/download/v1.0.0/YC-Office-Handoff.zip' -o /tmp/site.zip
+          echo 'b1281b0deccfaec9c028786e75130717b27d2c5eb91fb9fb4b76a17bf0647c5c  /tmp/site.zip' | sha256sum -c -
+          unzip -q /tmp/site.zip -d /tmp/source
+          cp -a /tmp/source/YC-Office-Handoff/. ./
+          test -f MIGRATION-PROMPT.ko.md
+          git add -f .
+          git config user.name 'YC Office'
+          git config user.email 'yc-office@users.noreply.github.com'
+          git commit -m 'Publish verified YC Office source, artwork and migration guide'
+          git push origin HEAD:main
