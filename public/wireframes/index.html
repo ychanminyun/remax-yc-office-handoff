@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YC Office 와이어프레임맵</title>
+<style>
+:root{color:#101b30;background:#f4f5f8;font-family:system-ui,-apple-system,sans-serif}*{box-sizing:border-box}
+body{margin:0}main{width:min(1280px,100% - 40px);margin:auto;padding:45px 0 65px}
+header{border-top:5px solid #ff1200;padding:23px 0 16px}h1{font-size:clamp(1.85rem,4vw,2.65rem);margin:0 0 .35rem;line-height:1.15;color:#000e35}p{margin:0;color:#4f596c;line-height:1.6}
+nav{display:flex;flex-wrap:wrap;gap:10px 22px;border-bottom:1px solid #cad0dc;padding:10px 0 17px}nav a,footer a{color:#193d78;text-underline-offset:3px}
+section{margin-top:30px}h2{font-size:1.13rem;margin:0 0 12px} .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:13px}
+.card{display:flex;flex-direction:column;background:white;border:1px solid #cad0dc;border-radius:9px;padding:7px;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s}
+.card:hover{border-color:#273a69;box-shadow:0 2px 9px #182a491f}.card:focus-visible{outline:3px solid #0054ce;outline-offset:2px}
+.card img{display:block;width:100%;height:auto;aspect-ratio:1.44;object-fit:cover;object-position:top;border-radius:5px;background:#edeff4;border-top:3px solid #6b7280}
+.card.admin img{border-color:#000e35}.card.yt img{border-color:#d31708}.card.kr img{border-color:#0043ff}
+.card div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 4px 5px}.card strong{font-size:.9rem;line-height:1.3}.card div>span{flex:none;color:#526079;font-size:.73rem}
+.mode-pair{margin-top:22px}.mode-pair h3,.related-heading{font-size:1rem;margin:0 0 9px}
+.mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.related-heading{margin-top:24px}
+footer{margin-top:32px;color:#526079;font-size:.85rem}
+@media(max-width:580px){.mode-grid{grid-template-columns:1fr}main{width:calc(100% - 28px);padding-top:23px}.grid{gap:12px}section{margin-top:24px}}
+</style><link rel="stylesheet" href="./typography.css">
+</head>
+<body><main><header><h1>YC Office 와이어프레임맵</h1><p>2026년 12월 2일 · 실제 앱에서 캡처한 화면입니다. 카드를 누르면 현재 사이트의 해당 화면이 열립니다.</p><p>역할별 카드는 데모 화면으로 열립니다. 데모 상태는 현재 브라우저에 저장됩니다.</p></header>
+<nav aria-label="화면 분류"><a href="#group-0">거리와 층 선택</a><a href="#group-1">로그인</a><a href="#group-2">라이브 사무실 · 라이트 / 다크</a><a href="#group-3">직원·부서와 연결</a><a href="#group-4">프롬프트와 팀 업무</a></nav>
+<section id="group-0"><h2>거리와 층 선택</h2><div class="grid"><a class="card public" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/" target="_blank" rel="noopener"><img src="./latest/street.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>사무실 거리</strong><span>공개 <span aria-hidden="true">↗</span></span></div></a>
+<a class="card public" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/?building=exchange" target="_blank" rel="noopener"><img src="./latest/building.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>YC 직원 오피스 · 층 안내</strong><span>공개 <span aria-hidden="true">↗</span></span></div></a></div></section>
+<section id="group-1"><h2>로그인</h2><div class="grid"><a class="card public" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/login" target="_blank" rel="noopener"><img src="./latest/login.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>회사 로그인 · 관리자 / YT / KR</strong><span>공개 <span aria-hidden="true">↗</span></span></div></a>
+<a class="card public" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/login?floor=hq" target="_blank" rel="noopener"><img src="./latest/admin-login.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>관리자 사무실 · 비밀번호</strong><span>공개 <span aria-hidden="true">↗</span></span></div></a>
+<a class="card public" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/login?floor=yt" target="_blank" rel="noopener"><img src="./latest/yt-login.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>YT 사무실 · 비밀번호와 데모</strong><span>공개 <span aria-hidden="true">↗</span></span></div></a>
+<a class="card public" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/login?floor=kr" target="_blank" rel="noopener"><img src="./latest/kr-login.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>KR 사무실 · 비밀번호와 데모</strong><span>공개 <span aria-hidden="true">↗</span></span></div></a></div></section>
+<section id="group-2" aria-labelledby="office-mode-heading">
+  <h2 id="office-mode-heading">라이브 사무실 · 라이트 / 다크</h2>
+  <p>같은 사무실을 두 가지 화면 모드에서 비교할 수 있습니다. 카드를 누르면 선택한 모드로 데모가 열립니다.</p>
+
+  <article class="mode-pair" aria-labelledby="mode-admin">
+    <h3 id="mode-admin">관리자 사무실</h3>
+    <div class="mode-grid">
+      <a class="card admin" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/demo/start?role=admin&amp;next=%2Fhq%3Fpreview-theme%3Dlight" target="_blank" rel="noopener" aria-label="관리자 사무실 · 라이트 데모"><img src="./latest/admin-light.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>라이트</strong><span>데모 열기 <span aria-hidden="true">↗</span></span></div></a>
+      <a class="card admin" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/demo/start?role=admin&amp;next=%2Fhq%3Fpreview-theme%3Ddark" target="_blank" rel="noopener" aria-label="관리자 사무실 · 다크 데모"><img src="./latest/admin-dark.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>다크</strong><span>데모 열기 <span aria-hidden="true">↗</span></span></div></a>
+    </div>
+  </article>
+  <article class="mode-pair" aria-labelledby="mode-yt">
+    <h3 id="mode-yt">이지현 사무실</h3>
+    <div class="mode-grid">
+      <a class="card yt" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/demo/start?role=yt&amp;next=%2Fteam%3Fas%3Dyt%26preview-theme%3Dlight" target="_blank" rel="noopener" aria-label="이지현 사무실 · 라이트 데모"><img src="./latest/yt-light.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>라이트</strong><span>데모 열기 <span aria-hidden="true">↗</span></span></div></a>
+      <a class="card yt" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/demo/start?role=yt&amp;next=%2Fteam%3Fas%3Dyt%26preview-theme%3Ddark" target="_blank" rel="noopener" aria-label="이지현 사무실 · 다크 데모"><img src="./latest/yt-dark.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>다크</strong><span>데모 열기 <span aria-hidden="true">↗</span></span></div></a>
+    </div>
+  </article>
+  <article class="mode-pair" aria-labelledby="mode-kr">
+    <h3 id="mode-kr">이경은 사무실</h3>
+    <div class="mode-grid">
+      <a class="card kr" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/demo/start?role=kr&amp;next=%2Fteam%3Fas%3Dkr%26preview-theme%3Dlight" target="_blank" rel="noopener" aria-label="이경은 사무실 · 라이트 데모"><img src="./latest/kr-light.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>라이트</strong><span>데모 열기 <span aria-hidden="true">↗</span></span></div></a>
+      <a class="card kr" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/demo/start?role=kr&amp;next=%2Fteam%3Fas%3Dkr%26preview-theme%3Ddark" target="_blank" rel="noopener" aria-label="이경은 사무실 · 다크 데모"><img src="./latest/kr-dark.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>다크</strong><span>데모 열기 <span aria-hidden="true">↗</span></span></div></a>
+    </div>
+  </article>
+  <h3 class="related-heading">팀 대시보드</h3>
+  <div class="grid"><a class="card yt" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/demo/start?role=yt&amp;next=%2Fteam%3Fas%3Dyt%26view%3Ddashboard" target="_blank" rel="noopener"><img src="./latest/yt-dashboard.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>YT 팀 대시보드</strong><span>YT 데모 <span aria-hidden="true">↗</span></span></div></a></div>
+</section>
+<section id="group-3"><h2>직원·부서와 연결</h2><div class="grid"><a class="card yt" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/demo/start?role=yt&amp;next=%2Fteam%2Foffice%2Fstaff%3Fas%3Dyt" target="_blank" rel="noopener"><img src="./latest/staff.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>직원 관리</strong><span>YT 데모 <span aria-hidden="true">↗</span></span></div></a>
+<a class="card yt" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/demo/start?role=yt&amp;next=%2Fteam%2Foffice%2Fprofile%3Fas%3Dyt%26agent%3Dyt-sl%26source%3Dstaff" target="_blank" rel="noopener"><img src="./latest/profile.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>직원 프로필 · 기억과 데스크톱 AI</strong><span>YT 데모 <span aria-hidden="true">↗</span></span></div></a>
+<a class="card yt" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/demo/start?role=yt&amp;next=%2Fteam%2Foffice%2Fdepts%3Fas%3Dyt" target="_blank" rel="noopener"><img src="./latest/departments.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>부서 관리</strong><span>YT 데모 <span aria-hidden="true">↗</span></span></div></a>
+<a class="card yt" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/demo/start?role=yt&amp;next=%2Fteam%2Foffice%2Fconnect%3Fas%3Dyt" target="_blank" rel="noopener"><img src="./latest/team-connect.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>연결 센터 · 관리자에게 요청</strong><span>YT 데모 <span aria-hidden="true">↗</span></span></div></a>
+<a class="card admin" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/demo/start?role=admin&amp;next=%2Fconnections%3Ftab%3Drequests" target="_blank" rel="noopener"><img src="./latest/requests.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>관리자 · 연결 요청함</strong><span>관리자 데모 <span aria-hidden="true">↗</span></span></div></a></div></section>
+<section id="group-4"><h2>프롬프트와 팀 업무</h2><div class="grid"><a class="card yt" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/demo/start?role=yt&amp;next=%2Fteam%2Fprompts%3Fas%3Dyt" target="_blank" rel="noopener"><img src="./latest/prompts.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>프롬프트 모음함 · 문서 편집</strong><span>YT 데모 <span aria-hidden="true">↗</span></span></div></a>
+<a class="card yt" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/demo/start?role=yt&amp;next=%2Fteam%2Ftasks%3Fas%3Dyt" target="_blank" rel="noopener"><img src="./latest/team-tasks.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>YT 팀 업무</strong><span>YT 데모 <span aria-hidden="true">↗</span></span></div></a>
+<a class="card yt" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/demo/start?role=yt&amp;next=%2Fteam%2Fschedule%3Fas%3Dyt" target="_blank" rel="noopener"><img src="./latest/team-schedule.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>YT 팀 일정</strong><span>YT 데모 <span aria-hidden="true">↗</span></span></div></a>
+<a class="card yt" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/demo/start?role=yt&amp;next=%2Fteam%2Flog%3Fas%3Dyt" target="_blank" rel="noopener"><img src="./latest/team-log.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>YT 팀 활동 기록</strong><span>YT 데모 <span aria-hidden="true">↗</span></span></div></a>
+<a class="card yt" href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/demo/start?role=yt&amp;next=%2Fteam%2Fcowork%3Fas%3Dyt" target="_blank" rel="noopener"><img src="./latest/cowork.jpg" width="1440" height="1000" loading="lazy" alt=""><div><strong>팀 캔버스 · YT × KR</strong><span>YT 데모 <span aria-hidden="true">↗</span></span></div></a></div></section>
+<footer><a href="https://remax-yc-office-wireframe.yuncinema.chatgpt.site/" target="_blank" rel="noopener">사무실 거리 열기</a> · <a href="./archive.html">이전 와이어프레임 시안 보기</a></footer>
+</main></body></html>

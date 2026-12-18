@@ -1,0 +1,268 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { build } from "esbuild";
+
+const compiled = await build({
+  entryPoints:["worker/index.ts"], bundle:true, format:"esm", platform:"node",write:false,
+  plugins:[{name:"test-renderer",setup(build){
+    build.onResolve({filter:/^vinext\/server\//},args=>({path:args.path,namespace:"test-renderer"}));
+    build.onLoad({filter:/.*/,namespace:"test-renderer"},()=>({contents:
+      'export default {fetch:()=>new Response("rendered")}; export const DEFAULT_DEVICE_SIZES=[],DEFAULT_IMAGE_SIZES=[],handleImageOptimization=null;'}));
+  }}],
+});
+const {default:worker} = await import("data:text/javascript;base64,"+Buffer.from(compiled.outputFiles[0].text).toString("base64"));
+
+function database() {
+  const sqlite=new DatabaseSync(":memory:");
+  const db={
+    async exec(sql){sqlite.exec(sql)},
+    prepare(sql,values=[]){
+      return {
+        bind(...args){return db.prepare(sql,args)},
+        async first(){return sqlite.prepare(sql).get(...values)??null},
+        async all(){return {results:sqlite.prepare(sql).all(...values)}},
+        async run(){return sqlite.prepare(sql).run(...values)},
+        async batchResult(){return /^SELECT\b|\bRETURNING\b/i.test(sql) ? this.all() : this.run()}
+      }
+    },
+    async batch(statements){return Promise.all(statements.map(s=>s.batchResult()))}
+  };
+  return db;
+}
+const host="http://localhost";
+const env={DB:database()};
+const request=(path,session="",user="",data)=>worker.fetch(new Request(host+path,{
+  method:data?"POST":"GET",headers:{origin:host,"content-type":"application/json",cookie:session,
+    ...(user?{"oai-authenticated-user-id":user,"oai-authenticated-user-email":user+"@example.invalid"}:{})},
+  body:data?JSON.stringify(data):undefined}),env,{waitUntil(){}});
+const login=async(id,password)=>{
+  const res=await request("/api/company/login","","",{id,password});
+  assert.equal(res.status,200);
+  return res.headers.get("set-cookie").split(";")[0];
+};
+test("Office passwords gate pages, data and optional ChatGPT profiles",async()=>{
+  const pwd=crypto.randomUUID();
+  assert.equal((await request("/api/company/owner","","",{label:"test",password:pwd})).status,201);
+  const admin=await login("hq",pwd);
+  env.OFFICE_SITES_ADMIN_HASH=Buffer.from(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("owner@example.invalid"))).toString("base64url");
+  const link="/api/auth/chatgpt-link";
+  for(const path of ["/hq","/team","/canvas","/connections","/team/prompts"]){
+    assert.equal((await request(path,"","owner")).status,302);
+    assert.equal((await request(path,"yc_demo_view=admin","owner")).status,302);
+  }
+  for(const path of [link,"/api/teams/keys","/api/company/prompts","/api/teams/office-canvas","/hq.rsc"])
+    assert.equal((await request(path,"","owner")).status,401);
+  assert.equal((await request("/demo/start?role=admin")).headers.get("location"),"/login");
+  assert.equal((await (await request("/api/auth/me","","owner")).json()).user,null);
+  for(const [floor,user] of [["hq","owner"],["yt","first"],["kr","second"]]){
+    const password=floor==="hq"?pwd:crypto.randomUUID();
+    if(floor!=="hq") assert.equal((await request("/api/teams/key",admin,"",{id:floor,password})).status,201);
+    const session=await login(floor,password);
+    const data={action:"link",floor,email:user+"@example.invalid"};
+    assert.equal((await request(link,session,"other",data)).status,409);
+    assert.equal((await request(link,session,user,data)).status,200);
+    assert.equal((await request(link,"",user)).status,401);
+    const otherDevice=await login(floor,password);
+    assert.equal((await (await request(link,otherDevice,user)).json()).email,data.email);
+    assert.equal((await (await request(link,otherDevice,"other")).json()).email,undefined);
+    assert.equal((await request("/hq",otherDevice,user)).status,floor==="hq"?200:302);
+    assert.equal((await request("/api/teams/keys",otherDevice,user)).status,floor==="hq"?200:403);
+    assert.equal((await request(link,otherDevice,user,{...data,action:"unlink"})).status,200);
+    assert.equal((await (await request(link,session,user)).json()).linked,false);
+    const reset=await worker.fetch(new Request(host+"/login?floor="+floor,{headers:{cookie:otherDevice,"Sec-Fetch-Dest":"document"}}),env,{});
+    assert.equal(reset.status,303);
+    assert.equal(reset.headers.get("location"),"/login?floor="+floor);
+    assert.equal((await request(link,otherDevice,user)).status,401);
+    await request("/api/auth/logout",session,user);
+    assert.equal((await request(link,session,user)).status,401);
+  }
+});
+
+test("company upload schedule is read-only for the two signed-in content offices",async()=>{
+  const db=database();
+  const local={DB:db,NOTION_UPLOAD_CALENDAR_TOKEN:"fixture"};
+  const route="/api/teams/notion-upload-calendar";
+  const call=(path,session="",data)=>worker.fetch(new Request(host+path,{
+    method:data?"POST":"GET",headers:{origin:host,"content-type":"application/json",cookie:session},
+    body:data?JSON.stringify(data):undefined,
+  }),local,{waitUntil(){}});
+  const password=crypto.randomUUID();
+  await call("/api/company/owner","",{label:"test",password});
+  const signIn=async id=>(await call("/api/company/login","",{id,password})).headers.get("set-cookie").split(";")[0];
+  const admin=await signIn("hq");
+  const entries=[{title:"회사 Notion 일정",status:["작업 필요"],url:"https://app.notion.com/p/test"}];
+  await db.prepare("INSERT INTO office_notion_upload_calendar(id,entries,synced_at,issue) VALUES(1,?,?,?)")
+    .bind(JSON.stringify(entries),Date.now(),"관리자 전용 연결 오류").run();
+  const manager=await (await call(route,admin)).json();
+  assert.deepEqual(manager.entries,entries);
+  assert.equal(manager.issue,"관리자 전용 연결 오류");
+  assert.equal((await call(route)).status,401);
+  const custom=(await (await call("/api/teams/create",admin,{id:"yt",name:"추가 사무실"})).json()).id;
+  for(const team of ["yt","kr",custom]) {
+    assert.equal((await call("/api/teams/key",admin,{id:team,password})).status,201);
+    const loggedIn=await signIn(team);
+    const response=await call(route,loggedIn);
+    assert.equal(response.status,team===custom?403:200);
+    if (team!==custom) {
+      const body=await response.json();
+      assert.deepEqual(body.entries,entries);
+      assert.equal(body.oauthConfigured,undefined);
+      assert.equal(body.issue,"");
+    }
+    assert.equal((await call(route,loggedIn,{action:"sync"})).status,403);
+    assert.equal((await call(route,loggedIn,{action:"authorize"})).status,403);
+  }
+});
+
+test("Office entry isolates rosters, revokes all shared sessions and protects HQ",async()=>{
+  const local={DB:database()};
+  const call=(route,cookie="",body)=>worker.fetch(new Request(host+route,{
+    method:body?"POST":"GET",headers:{origin:host,"content-type":"application/json",cookie},
+    body:body?JSON.stringify(body):undefined}),local,{waitUntil(){}});
+  const password=crypto.randomUUID();
+  const signIn=async(id,pass=password)=>{
+    const res=await call("/api/company/login","",{id,password:pass});
+    assert.equal(res.status,200);
+    return res.headers.get("set-cookie").split(";")[0];
+  };
+  await call("/api/company/owner","",{label:"test",password});
+  const admin=await signIn("hq");
+  const entry="/api/teams/office-entry";
+  const change=body=>call(entry,admin,body);
+  const read=async id=>(await (await call(entry,admin)).json()).find(row=>row.id===id);
+  const block={id:"yt",action:"access",allowed:false,revision:""};
+  assert.equal((await change({...block,id:"hq"})).status,403);
+  const otherPassword=crypto.randomUUID();
+  for(const [id,label,pass] of [["yt","one",password],["yt","two",otherPassword],["kr","three",password]]){
+    assert.equal((await call("/api/teams/key",admin,{id,label,password:pass})).status,201);
+  }
+  const sessions=[await signIn("yt"),await signIn("yt"),await signIn("yt",otherPassword)];
+  const unaffected=await signIn("kr");
+  assert.equal((await call(entry,sessions[0])).status,403);
+  assert.equal((await call(entry,sessions[0],block)).status,403);
+  assert.equal((await change(block)).status,200);
+  for(const session of sessions){
+    assert.equal((await call("/api/teams/office-status",session)).status,401);
+    assert.equal((await call("/team",session)).status,302);
+    assert.equal((await call("/team.rsc",session)).status,401);
+  }
+  assert.equal((await call("/team",unaffected)).status,200);
+  for(const route of ["/api/company/login","/api/teams/login"]){
+    assert.equal((await call(route,"",{id:"yt",password})).status,403);
+  }
+  const locked=await read("yt");
+  assert.equal(locked.allowed,false);
+  assert.equal((await change({...block,allowed:true})).status,409);
+  assert.equal((await change({...block,allowed:true,revision:locked.revision})).status,200);
+  for(const session of sessions)assert.equal((await call("/team",session)).status,302);
+  await signIn("yt");
+  const roster={id:"yt",action:"people",revision:"",names:["가","나"]};
+  assert.equal((await change(roster)).status,200);
+  assert.equal((await change(roster)).status,409);
+  const saved=await read("yt");
+  assert.deepEqual(saved.names,roster.names);
+  assert.equal((await change({...roster,names:[],revision:saved.peopleRevision})).status,200);
+  await signIn("yt");
+  const rename={id:"yt",action:"rename",name:"수정 사무실",previous:saved.displayName};
+  assert.equal((await change(rename)).status,200);
+  const district=async()=> (await (await call("/api/teams/district")).json()).flatMap(b=>b.floors);
+  assert.equal((await district()).find(f=>f.id==="yt").name,rename.name);
+  const {id}=await (await call("/api/teams/create",admin,{id:"yt",name:"신규 사무실"})).json();
+  const created=await read(id);
+  assert.equal(created.displayName,"신규 사무실");
+  assert.deepEqual(created.names,[]);
+  assert.equal((await call("/api/teams/floor-display-name",admin,{id,name:"거리 사무실"})).status,200);
+  assert.equal((await read(id)).displayName,"거리 사무실");
+});
+
+test("handoff exports office settings for HQ and restores them only on an enabled destination", async () => {
+  const route = "/api/teams/office-handoff";
+  const source = { DB: database() };
+  const destination = { DB: database() };
+  const request = (env, path, session, data) => worker.fetch(new Request(host + path, {
+    method: data === undefined ? "GET" : "POST",
+    headers: { origin: host, "content-type": "application/json", cookie: session ?? "" },
+    body: data === undefined ? undefined : JSON.stringify(data),
+  }), env, { waitUntil() {} });
+  const setUp = async env => {
+    const password = crypto.randomUUID();
+    assert.equal((await request(env, "/api/company/owner", "", { label: "Owner", password })).status, 201);
+    return (await request(env, "/api/company/login", "", { id: "hq", password })).headers.get("set-cookie").split(";")[0];
+  };
+  const sourceAdmin = await setUp(source);
+  const destinationAdmin = await setUp(destination);
+  const teamPassword = crypto.randomUUID();
+  assert.equal((await request(source, "/api/teams/key", sourceAdmin, { id: "yt", password: teamPassword })).status, 201);
+  const teamSession = (await request(source, "/api/company/login", "", { id: "yt", password: teamPassword })).headers.get("set-cookie").split(";")[0];
+  const fixture = { memory: "Prioritize the source notes", manual: "Read the release checklist before starting", skills: [], plugins: [] };
+  await source.DB.prepare("INSERT INTO office_agent_profiles VALUES(?,?,?,1)").bind("yt", "agent-a", JSON.stringify(fixture)).run();
+  assert.equal((await request(source, route)).status, 401);
+  assert.equal((await request(source, route, teamSession)).status, 403);
+  const downloaded = await request(source, route, sourceAdmin);
+  assert.match(downloaded.headers.get("content-disposition"), /settings\.private\.json/);
+  const backup = await downloaded.json();
+  assert.deepEqual(JSON.parse(backup.tables.office_agent_profiles[0].profile), fixture);
+  assert.equal(Object.hasOwn(backup.tables, "office_keys"), false);
+  assert.equal(Object.hasOwn(backup.tables, "office_notion_calendar_oauth"), false);
+  assert.equal((await request(destination, route, destinationAdmin, backup)).status, 405);
+  destination.OFFICE_SETTINGS_IMPORT = "1";
+  const restored = await request(destination, route, destinationAdmin, backup);
+  assert.equal(restored.status, 200);
+  assert.deepEqual((await (await request(destination, route, destinationAdmin)).json()).tables, backup.tables);
+  const invalid = structuredClone(backup);
+  invalid.tables.office_agent_profiles.push(invalid.tables.office_agent_profiles[0]);
+  assert.equal((await request(destination, route, destinationAdmin, invalid)).status, 400);
+});
+
+test("HQ can edit every office and each team can edit only its own office", async () => {
+  const pwd = crypto.randomUUID();
+  const label = "Handoff administrator";
+  const site = "https://destination.example.invalid";
+  const hash = Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pwd))).toString("hex");
+  const destination = { DB: database(), OFFICE_OWNER_BOOTSTRAP_SHA256: hash };
+  async function send(path, session = "", data) {
+    return worker.fetch(new Request(site + path, {
+      method: data === undefined ? "GET" : "POST",
+      headers: { origin: site, "content-type": "application/json", cookie: session },
+      body: data === undefined ? undefined : JSON.stringify(data),
+    }), destination, { waitUntil() {} });
+  }
+  assert.equal((await send("/api/company/owner", "", { label, password: crypto.randomUUID() })).status, 403);
+  assert.equal((await send("/api/company/owner", "", { label, password: pwd })).status, 201);
+  assert.equal((await send("/api/company/owner", "", { label, password: pwd })).status, 409);
+  async function signIn(id, password) {
+    const result = await send("/api/company/login", "", { id, password });
+    assert.equal(result.status, 200);
+    return result.headers.get("set-cookie").split(";")[0];
+  }
+  const admin = await signIn("hq", pwd);
+  const sessions = { hq: admin };
+  for (const team of ["yt", "kr"]) {
+    const password = crypto.randomUUID();
+    assert.equal((await send("/api/teams/key", admin, { id: team, password })).status, 201);
+    sessions[team] = await signIn(team, password);
+  }
+
+  for (const [actor, session] of Object.entries(sessions)) {
+    for (const team of Object.keys(sessions)) {
+      const allowed = actor === "hq" || actor === team;
+      const profile = `/api/teams/agent-profile?team=${team}&agent=fixture-${actor}`;
+      const context = { memory: "Private fixture", manual: "", skills: [], plugins: [] };
+      assert.equal((await send(profile, session, { version: 0, context })).status, allowed ? 200 : 403);
+      assert.equal((await send(profile, session)).status, allowed ? 200 : 403);
+
+      const layout = await send("/api/teams/layout?team=" + team, session);
+      assert.equal(layout.status, allowed ? 200 : 403);
+      if (!allowed) {
+        assert.equal((await send("/api/teams/layout", session, { id: team, revision: "", rooms: [] })).status, 403);
+      } else {
+        const { rooms, revision } = await layout.json();
+        assert.equal((await send("/api/teams/layout", session, { id: team, revision, rooms })).status, 200);
+      }
+    }
+    assert.equal((await send("/hq", session)).status, actor === "hq" ? 200 : 302);
+    assert.equal((await send("/api/teams/office-entry", session)).status, actor === "hq" ? 200 : 403);
+    assert.equal((await send("/api/teams/office-handoff", session)).status, actor === "hq" ? 200 : 403);
+  }
+});

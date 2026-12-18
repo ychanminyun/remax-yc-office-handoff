@@ -1,0 +1,112 @@
+[
+  {
+    "id": "aof_map_compact-studio_day_v001",
+    "title": "Compact studio",
+    "path": "01_floor-maps/aof_map_compact-studio_day_v001.png",
+    "width": 1656,
+    "height": 950,
+    "mode": "RGB",
+    "transparent_pixel_fraction": 0,
+    "semi_transparent_pixel_fraction": 0,
+    "status": "art-direction-reference"
+  },
+  {
+    "id": "aof_map_team-hub_day_v001",
+    "title": "Team hub",
+    "path": "01_floor-maps/aof_map_team-hub_day_v001.png",
+    "width": 1672,
+    "height": 941,
+    "mode": "RGB",
+    "transparent_pixel_fraction": 0,
+    "semi_transparent_pixel_fraction": 0,
+    "status": "art-direction-reference"
+  },
+  {
+    "id": "aof_map_creative-loft_day_v001",
+    "title": "Creative loft",
+    "path": "01_floor-maps/aof_map_creative-loft_day_v001.png",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "transparent_pixel_fraction": 0,
+    "semi_transparent_pixel_fraction": 0,
+    "status": "art-direction-reference"
+  },
+  {
+    "id": "aof_material_floor-wall-library_board_v001",
+    "title": "Materials · 12 studies",
+    "path": "02_textures/aof_material_floor-wall-library_board_v001.png",
+    "width": 1448,
+    "height": 1086,
+    "mode": "RGB",
+    "transparent_pixel_fraction": 0,
+    "semi_transparent_pixel_fraction": 0,
+    "status": "art-direction-reference"
+  },
+  {
+    "id": "aof_furniture_desks-seating_sheet_v001",
+    "title": "Furniture · 12 objects",
+    "path": "03_furniture/aof_furniture_desks-seating_sheet_v001.png",
+    "width": 1448,
+    "height": 1086,
+    "mode": "RGBA",
+    "transparent_pixel_fraction": 0.5877,
+    "semi_transparent_pixel_fraction": 0.4095,
+    "status": "art-direction-reference"
+  },
+  {
+    "id": "aof_equipment_computers-devices_sheet_v001",
+    "title": "Equipment · 12 devices",
+    "path": "04_equipment/aof_equipment_computers-devices_sheet_v001.png",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGBA",
+    "transparent_pixel_fraction": 0.625,
+    "semi_transparent_pixel_fraction": 0.375,
+    "status": "art-direction-reference"
+  },
+  {
+    "id": "aof_props_office-essentials_sheet_v001",
+    "title": "Props · 16 groups",
+    "path": "05_props/aof_props_office-essentials_sheet_v001.png",
+    "width": 1312,
+    "height": 1199,
+    "mode": "RGBA",
+    "transparent_pixel_fraction": 0.5691,
+    "semi_transparent_pixel_fraction": 0.4299,
+    "status": "art-direction-reference"
+  },
+  {
+    "id": "aof_workstation_role-variants_sheet_v001",
+    "title": "Workstations · 6 roles",
+    "path": "06_workstations/aof_workstation_role-variants_sheet_v001.png",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGBA",
+    "transparent_pixel_fraction": 0.475,
+    "semi_transparent_pixel_fraction": 0.525,
+    "status": "art-direction-reference"
+  },
+  {
+    "id": "aof_map_large-office_furnished_v001",
+    "title": "Large office · furnished",
+    "path": "09_large-office/aof_map_large-office_furnished_v001.png",
+    "width": 1672,
+    "height": 941,
+    "mode": "RGB",
+    "transparent_pixel_fraction": 0,
+    "semi_transparent_pixel_fraction": 0,
+    "status": "art-direction-reference"
+  },
+  {
+    "id": "aof_map_large-office_empty_v001",
+    "title": "Large office · empty",
+    "path": "09_large-office/aof_map_large-office_empty_v001.png",
+    "width": 1672,
+    "height": 941,
+    "mode": "RGB",
+    "transparent_pixel_fraction": 0,
+    "semi_transparent_pixel_fraction": 0,
+    "status": "art-direction-reference"
+  }
+]

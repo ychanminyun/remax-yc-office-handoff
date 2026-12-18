@@ -1,0 +1,10 @@
+.district-form{display:flex;flex-wrap:wrap;align-items:end;gap:14px;padding:12px 0}
+.district-form label{min-width:0;display:grid;gap:6px;font-size:14px;font-weight:700}
+.district-form :is(input,select,button){min-height:40px;padding:6px 12px;border:1px solid currentColor;border-radius:4px;font:inherit;max-width:100%}
+.district-form p{width:100%;margin:0}
+.district-action{margin-top:14px;font-weight:700}
+.district-action summary{cursor:pointer}
+.team-card-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.team-card-list small{font-size:12px}.team-card-list strong{font-size:18px}
+
+.team-login-summary { color: var(--muted); overflow-wrap: anywhere; font-size: .875rem; }

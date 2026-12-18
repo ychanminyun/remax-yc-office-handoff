@@ -1,0 +1,36 @@
+:root {
+  --yc-logo-light: url('/brand/yc-full-02.png');
+  --yc-logo-dark: url('/brand/yc-full-12.png');
+  --yc-red: #ff1200; --yc-blue: #0043ff; --yc-wine: #660000;
+  --yc-night: #000e35; --yc-paper: #f7f5ee; --yc-black: #000000;
+}
+html { background:var(--yc-paper); }
+/* Brand the navigation and dashboard without processing artwork or text pixels. */
+body :is(.ws-brand,.yc-logo,.brand-chip) .yc-wordmark,.r .yc-wordmark {
+  display:inline-block;width:142px;height:34px;
+  background:transparent var(--yc-logo-image,var(--yc-logo-light)) center / contain no-repeat;
+  border:0;box-shadow:none;border-radius:0;
+  vertical-align:middle;flex:none;
+}
+.yc-brand,.yc-loading,.ws[data-theme="dark"] .ws-brand,html[data-office-theme="dark"] .brand-chip,.r .yc-logo-on-dark {--yc-logo-image:var(--yc-logo-dark);}
+body .ws-side .ws-brand {align-items:flex-start;flex-direction:column;gap:2px;}
+body .ws-nav a.active,.r .nav a.on {background:var(--yc-paper);color:var(--yc-wine);box-shadow:inset 3px 0 var(--yc-red);}
+body .ws[data-theme="dark"] .ws-nav a.active {background:var(--yc-night);color:var(--yc-paper);}
+body .yc-brand {background:var(--yc-night);color:var(--yc-paper);}
+body .yc-auth {--yc-red:var(--yc-wine);--yc-navy:var(--yc-night);}
+body :is(.fp-scale[data-floor-zoomed],.fp-scale[data-floor-zoomed] .fp-hit,.fp-scale[data-floor-zoomed] .oa.pick) {cursor:grab;user-select:none;}
+body .fp-scale[data-floor-panning],body .fp-scale[data-floor-panning] * {cursor:grabbing !important;}
+@media(max-width:760px){body .ws .ws-brand{display:none;}}
+
+.ofc-dashboard > a.btn {display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:32px;padding:4px 12px;line-height:1.25;text-align:center;}
+body .wc .wc-tabs button.on {background:#f7f5ee;color:#660000;box-shadow:inset 3px 0 0 #ff1200;}
+body .wc {background:#f2ead8;}
+body .wc .wc-msg:not(.me) {background:#f8efdd;}
+body .wc .wc-send textarea, body .wc textarea:is([aria-label="1:1 대화"],[aria-label="팀 메시지"]) {background:#fff;color:#30202c;}
+.team-settings-form {display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+.team-settings-form label,.team-login label {display:grid;gap:5px;font-size:14px;font-weight:700;}
+.team-settings-form select,.team-settings-form input {max-width:100%;}
+.team-credentials {padding:0;list-style:none;}
+.team-credentials li {display:flex;align-items:center;justify-content:space-between;padding:6px 0;}
+.team-login {display:grid;gap:12px;margin-top:12px;}
+.team-login input,.team-login select {min-height:40px;border:1px solid currentColor;background:#fff;color:#000e35;padding:6px 12px;}

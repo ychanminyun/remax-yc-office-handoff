@@ -1,0 +1,74 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { build } from "esbuild";
+
+const compiled = await build({
+  entryPoints: ["workspace/direct-office.ts"],
+  bundle: true,
+  platform: "node",
+  format: "esm",
+  write: false,
+  plugins: [{
+    name: "office-runtime-fixture",
+    setup(context) {
+      const dependencies = {
+        "../demo-view": "export const inDemo=()=>false;",
+        "../share-preview": "export const sharePreview=false;",
+        "./publish-floor": "export const fetchFloor=(...args)=>globalThis.fixtureFloor(...args);",
+        "./team-directory": "export const teamApi=(...args)=>globalThis.fixtureProfile(...args);",
+        "./check-access": "export const askOnce=()=>true;",
+        "./bridge-calendar-context": "export const readBridgeCalendar=()=>null; export const bridgeTaskWithCalendar=(task)=>task;",
+        "./use-office-management": "export const managementApi=(...args)=>globalThis.fixtureManagement(...args);",
+        "./agent-capabilities": "export const planAgentTask=(task,agent)=>({plan:{plugins:agent.plugins?.map(plugin=>plugin.name)??[]}}); export const skillsOf=agent=>agent.skills??[];",
+      };
+      context.onResolve({filter:/./}, request => Object.hasOwn(dependencies,request.path)
+        ? {path:request.path,namespace:"office-runtime-fixture"} : undefined);
+      context.onLoad({filter:/./,namespace:"office-runtime-fixture"}, request => ({contents:dependencies[request.path]}));
+    },
+  }],
+});
+const { directOrder } = await import("data:text/javascript;base64," + Buffer.from(compiled.outputFiles[0].text).toString("base64"));
+
+test("Bridge work loads current profiles, uses separate draft and review providers and scopes apps per employee", async () => {
+  const rooms = [{name:"Design",kind:"desks",agents:[
+    {id:"worker",name:"Editor",role:"Draft",ai:"claude"},
+    {id:"lead",name:"Lead",role:"Review",ai:"chatgpt",lead:true},
+  ]}];
+  const confirmed = [{...rooms[0],agents:rooms[0].agents.map(agent=>({...agent,ai:agent.id==="worker"?"chatgpt":"claude"}))}];
+  globalThis.fixtureFloor=()=>({rooms:confirmed});
+  globalThis.fixtureProfile=async route=>({context:{
+    manual:"saved manual",memory:"saved memory",skills:["checklist"],plugins:route.endsWith("=worker")
+      ? [{name:"Notion",keywords:[],provider:"chatgpt"}] : [],
+  }});
+  const transitions=[];
+  globalThis.fixtureManagement=(resource,_query,data)=>{
+    if (resource==="execution-policy") return {effective:{approval:false,files:true,web:true}};
+    if (resource==="office-access") return {grants:["apps"]};
+    if (resource==="office-tools") return [{agent:"worker",provider:"codex",service:"Notion",state:"connected",access:"read"}];
+    transitions.push(data.step);
+    return {id:"job",version:transitions.length,status:({create:"queued",start:"running",draft:"team_review",review:"awaiting_approval"})[data.step]};
+  };
+  globalThis.location={origin:"https://office.test"};
+  const messages=[];
+  const browser=new EventTarget();
+  const popup={closed:false,close(){this.closed=true;},postMessage(message){
+    messages.push(message);
+    if (message.trackStart) emit({type:"yc-started",id:message.id});
+    emit({type:"yc-output",id:message.id,result:message.review?'{"pass":true,"review":"Checked"}':"Draft"});
+  }};
+  function emit(data) {
+    const event = new Event("message");
+    Object.assign(event,{data,origin:"http://127.0.0.1:37881",source:popup});
+    browser.dispatchEvent(event);
+  }
+  globalThis.window=Object.assign(browser,{focus(){},open(){
+    queueMicrotask(()=>emit({type:"yc-ready",profileContext:true,web:true,apps:true,executionStart:true,providers:{codex:true,claude:true}}));
+    return popup;
+  }});
+  await directOrder("yt","Draft notes",[{id:"worker",name:"Editor"}],rooms);
+  assert.deepEqual(transitions,["create","start","draft","review"]);
+  assert.deepEqual(messages.map(message=>message.provider),["codex","claude"]);
+  assert.ok(messages.every(message=>message.employee.manual==="saved manual"&&message.employee.memory==="saved memory"));
+  assert.deepEqual(messages[0].appAccess,{Notion:"read"});
+  assert.equal(messages[1].appAccess,undefined);
+});

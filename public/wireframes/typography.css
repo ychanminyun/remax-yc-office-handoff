@@ -1,0 +1,3 @@
+@import url("../fonts/pretendard.css");
+
+body, body * { font-family: var(--font-site) !important; }

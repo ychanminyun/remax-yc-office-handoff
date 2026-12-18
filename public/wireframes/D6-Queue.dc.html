@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'self'">
+<meta charset="utf-8">
+<title>새 업무 요청과 일정 대기열</title>
+<link rel="stylesheet" href="./typography.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#1f2433;text-decoration:none}a:hover{color:#000000}
+.r{font-family:'Noto Sans KR',system-ui,sans-serif;color:#1f1f24;background:#f6f6f8;font-size:14px;line-height:1.5}
+.card{background:#fff;border:1px solid #d4d4dc;border-radius:10px;padding:12px 14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:8px;border:1px solid #c4c4ce;background:#fff;color:#1f1f24;font-weight:500;font-size:14px;font-family:inherit}
+.btn.s{height:36px;padding:0 12px;font-size:13px}
+.btn.p{background:#1f2433;border-color:#1f2433;color:#fff}
+.chip{display:inline-block;padding:1px 10px;border-radius:99px;font-size:12px;font-weight:500;border:1px solid;white-space:nowrap}
+.s-wait{background:#f1f1f4;color:#45454f;border-color:#c9c9d2}
+.s-sched{background:#e8f0fb;color:#1d4f8f;border-color:#a9c4e8}
+.s-run{background:#eef0f5;color:#1f2433;border-color:#c9cfdb}
+.s-rev{background:#e3f4ef;color:#0f5e4a;border-color:#9fd6c4}
+.s-appr{background:#fdf0de;color:#7a4a06;border-color:#efc78a}
+.s-block{background:#fdeaea;color:#8f1f1f;border-color:#eeaaaa}
+.mk{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#c2410c;color:#fff;font-size:12px;font-weight:700;flex:none}
+.muted{color:#5f5f6b}
+.lbl{font-size:12px;color:#5f5f6b}
+.demo{font-size:12px;font-weight:700;color:#7a4a06;background:#fdf0de;border:1px dashed #c98a2e;border-radius:4px;padding:0 6px}
+.nav a,.nav span.x{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:8px;color:#1f1f24}
+.nav a.on{background:#eef0f5;color:#1f2433;font-weight:700}
+.f{display:flex;flex-direction:column;gap:3px}
+.in{height:38px;width:100%;font-family:inherit;font-size:13px;border:1px solid #c4c4ce;border-radius:6px;padding:0 10px;background:#fff;color:#1f1f24}
+.kv{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 10px;font-size:13px}
+.kv span:nth-child(odd){color:#5f5f6b}
+.q{display:grid;grid-template-columns:minmax(0,1.5fr) 120px 84px 120px minmax(0,1.3fr);gap:10px;align-items:center;padding:8px 12px;border-top:1px solid #e4e4ea;font-size:13px}
+</style>
+<style data-yc-brand="">:root {
+  --yc-logo-light: url('../brand/yc-full-02.png');
+  --yc-logo-dark: url('../brand/yc-full-12.png');
+  --yc-red: #ff1200; --yc-blue: #0043ff; --yc-wine: #660000;
+  --yc-night: #000e35; --yc-paper: #f7f5ee; --yc-black: #000000;
+}
+html { background:var(--yc-paper); }
+/* Brand the navigation and dashboard without processing artwork or text pixels. */
+body :is(.ws-brand,.yc-logo,.brand-chip) .yc-wordmark,.r .yc-wordmark {
+  display:inline-block;width:142px;height:34px;
+  background:transparent var(--yc-logo-image,var(--yc-logo-light)) center / contain no-repeat;
+  border:0;box-shadow:none;border-radius:0;
+  vertical-align:middle;flex:none;
+}
+.yc-brand,.yc-loading,.ws[data-theme="dark"] .ws-brand,html[data-office-theme="dark"] .brand-chip,.r .yc-logo-on-dark {--yc-logo-image:var(--yc-logo-dark);}
+body .ws-side .ws-brand {align-items:flex-start;flex-direction:column;gap:2px;}
+body .ws-nav a.active,.r .nav a.on {background:var(--yc-paper);color:var(--yc-wine);box-shadow:inset 3px 0 var(--yc-red);}
+body .ws[data-theme="dark"] .ws-nav a.active {background:var(--yc-night);color:var(--yc-paper);}
+body :is(.od-bar,.yc-brand) {background:var(--yc-night);color:var(--yc-paper);}
+body .od {--od-ink:var(--yc-night);--od-paper:var(--yc-paper);}
+body .od-actions a,body .od-actions button {border-radius:0;}
+body .od-metrics button[aria-expanded="true"] {background:var(--yc-night);color:var(--yc-paper);}
+body .od-body {background:var(--yc-paper);}
+body .yc-auth {--yc-red:var(--yc-wine);--yc-navy:var(--yc-night);}
+body .od-list input[type=checkbox] {accent-color:var(--yc-wine);}
+body :is(.fp-scale[data-floor-zoomed],.fp-scale[data-floor-zoomed] .fp-hit,.fp-scale[data-floor-zoomed] .oa.pick) {cursor:grab;user-select:none;}
+body .fp-scale[data-floor-panning],body .fp-scale[data-floor-panning] * {cursor:grabbing !important;}
+@media(max-width:760px){body .ws .ws-brand{display:none;}}
+
+.ofc-dashboard > a.btn {display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:32px;padding:4px 12px;line-height:1.25;text-align:center;}
+body .wc .wc-tabs button.on, body .pc .pc-tabs button.on {background:#f7f5ee;color:#660000;box-shadow:inset 3px 0 0 #ff1200;}
+body .wc, body .pc .pc-body {background:#f2ead8;}
+body .wc .wc-msg:not(.me), body .pc .pc-msg:not(.me) {background:#f8efdd;}
+body .wc .wc-send textarea, body .wc textarea:is([aria-label="1:1 대화"],[aria-label="팀 메시지"]), body .pc .pc-send textarea {background:#fff;color:#30202c;}
+.team-settings-form {display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+.team-settings-form label,.team-login label {display:grid;gap:5px;font-size:14px;font-weight:700;}
+.team-settings-form select,.team-settings-form input {max-width:100%;}
+.team-credentials {padding:0;list-style:none;}
+.team-credentials li {display:flex;align-items:center;justify-content:space-between;padding:6px 0;}
+.team-login {display:grid;gap:12px;margin-top:12px;}
+.team-login input,.team-login select {min-height:40px;border:1px solid currentColor;background:#fff;color:#000e35;padding:6px 12px;}
+</style>
+</helmet>
+<div class="r" style="position:relative;width:1440px;height:1120px;display:flex;flex-direction:column;overflow:hidden;outline:16px solid #0f2557;outline-offset:-16px">
+<div data-tier="admin" aria-label="볼 수 있는 역할" style="position:absolute;left:28px;bottom:0;height:16px;line-height:16px;z-index:5;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:0;background:#0f2557;color:#fff;font-size:12px;font-weight:700;font-family:'Noto Sans KR',system-ui,sans-serif">Admin 전용</div>
+<header style="height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#fff;border-bottom:1px solid #d4d4dc">
+<div style="display:flex;align-items:center;gap:14px"><a href="Main.dc.html" aria-label="YC Office 홈(관리자 홈)으로" style="display:flex;align-items:center;gap:8px;color:#1f1f24"><span class="yc-wordmark" role="img" aria-label="REMAX YC Realty"></span></a><span class="lbl">/</span><span>REMAX YC REALTY 워크스페이스 ▾</span></div>
+<div style="display:flex;align-items:center;gap:14px"><span class="demo">와이어프레임 · 데모 데이터</span><span role="group" aria-label="사이트 언어" style="display:inline-flex;border:1px solid #c4c4ce;border-radius:8px;overflow:hidden;font-size:12px;font-weight:700"><span style="padding:4px 10px;background:#1f1f24;color:#fff">KR</span><span style="padding:4px 10px;background:#fff;color:#45454f">EN</span></span><button type="button" data-theme-btn aria-label="화면 모드 바꾸기 (지금: 라이트)" style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid #c4c4ce;border-radius:8px;background:#fff;color:#1f1f24;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>라이트 ▾</button><span>관리자 계정 ▾</span></div>
+</header>
+<nav aria-label="페이지 경로" style="height:40px;flex:none;display:flex;align-items:center;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid #e4e4ea;font-size:13px;overflow:hidden"><a href="Main.dc.html" style="color:#45454f;padding:2px 6px;border-radius:6px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis">관리자 홈</a><span aria-hidden="true" style="color:#8a8a95">/</span><a href="D6-Queue.dc.html" style="color:#45454f;padding:2px 6px;border-radius:6px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis">업무·실행 대기열</a><span aria-hidden="true" style="color:#8a8a95">/</span><span aria-current="page" style="font-weight:700;color:#1f1f24;padding:2px 6px;white-space:nowrap">새 업무 요청</span></nav>
+<div style="flex:1;display:flex;min-height:0">
+<nav class="nav" style="width:220px;flex:none;background:#fff;border-right:1px solid #d4d4dc;padding:16px 12px;display:flex;flex-direction:column;gap:4px">
+<a href="Main.dc.html">관리자 홈</a>
+<a href="D6-Queue.dc.html" class="on">업무·실행 대기열</a>
+<a href="T1-TeamBoard.dc.html#office/hq/calendar">캘린더</a>
+<a href="D7-Approval.dc.html">승인함 <span class="chip s-appr">2</span></a>
+<a href="D4-Connect.dc.html">연결 및 권한</a>
+<span class="x muted">활동 기록</span>
+</nav>
+<main style="flex:1;min-width:0;padding:22px 32px;display:flex;flex-direction:column;gap:12px">
+<div><div class="lbl" style="color:#1f2433;font-weight:700">06 / 새 업무 요청 · 일정 · 실행 대기열</div><h1 style="margin:2px 0 0;font-size:24px">업무 · 실행 대기열</h1></div>
+<div style="display:flex;gap:16px;flex:1;min-height:0">
+<div style="width:440px;flex:none;display:flex;flex-direction:column;gap:12px">
+<div class="card" style="border:2px solid #1f2433;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">새 업무 요청</b><span class="lbl">홈 '+ 새 업무 요청'에서 열림</span></div>
+<label class="f"><span class="lbl">제목</span><input class="in" value="분양 프로젝트 쇼츠용 B-roll 정리"></label>
+<label class="f"><span class="lbl">목표</span><input class="in" value="촬영본에서 쓸 B-roll 컷을 장면별로 정리"></label>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<label class="f"><span class="lbl">마감</span><input class="in" value="11/28 (금) 17:00"></label>
+<label class="f"><span class="lbl">승인자</span><input class="in" value="대표 · 관리자"></label>
+</div>
+<label class="f"><span class="lbl">원본 링크</span><input class="in" value="Notion · 영상 브리프 (분양 프로젝트)"></label>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<label class="f"><span class="lbl">결과물 형식</span><input class="in" value="B-roll 목록 + 구성안 문서"></label>
+<label class="f"><span class="lbl">저장 위치</span><input class="in" value="Drive › 편집 초안"></label>
+</div>
+<div style="display:flex;justify-content:flex-end;gap:8px"><a class="btn s" href="Main.dc.html">취소</a><span class="btn s p"><span class="mk" style="background:#fff;color:#c2410c">1</span>요청 제출</span></div>
+</div>
+<div class="card" style="background:#f5f6f9;border-color:#c9cfdb;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;align-items:center"><b>AI 총괄 실장 추천</b><span class="lbl">제출 직후 표시</span></div>
+<div style="font-size:15px"><b>이지현 사무실 AI</b> 에게 배정</div>
+<div style="font-size:13px">이유: 쇼츠 · B-roll 담당 · Notion '영상 브리프' 읽기 ON</div>
+<div style="font-size:13px;color:#8f1f1f;background:#fdeaea;border-radius:6px;padding:4px 8px">주의: Drive '편집 초안' 쓰기 OFF — 이대로면 저장 단계에서 막힘</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="btn s p">배정 확정</span><a class="btn s" href="D2-Chief.dc.html"><span class="mk">2</span>담당 변경</a><a class="btn s" href="D5-Perms.dc.html"><span class="mk">3</span>권한 먼저 설정</a></div>
+</div>
+</div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">
+<div class="card" style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:center"><b>에이전트 일정 · 이지현 사무실 AI</b><a href="D3-Agent.dc.html" style="display:flex;gap:6px;align-items:center;font-size:13px"><span class="mk">4</span>상세 보기 ›</a></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+<div class="kv"><span>시간대</span><span>America/Toronto</span><span>근무 요일</span><span>월 – 금</span><span>근무 시간</span><span>09:00 – 18:00</span><span>마감</span><span>11/28 17:00</span></div>
+<div class="kv"><span>실행 조건</span><span>브리프 읽기 가능 + 저장 위치 쓰기 가능</span><span>다음 실행 가능</span><span>내일 09:00</span><span>대기 이유</span><span><span class="chip s-sched">다음 근무 시간까지 대기</span></span></div>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<div class="card" style="font-size:13px"><b>캘린더 날짜</b><div class="muted">Notion DB의 업무 날짜 = 계획. 캘린더 메뉴에서 보는 것.</div></div>
+<div class="card" style="font-size:13px"><b>실행 조건</b><div class="muted">에이전트가 실제로 도는 조건 = 근무 시간 · 권한 · 선행 업무.</div></div>
+</div>
+<div class="card" style="padding:0;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px"><b>실행 대기열</b></div>
+<div class="q" style="background:#f6f6f8;font-size:12px;color:#45454f;font-weight:700"><span>업무</span><span>담당</span><span>상태</span><span>다음 실행</span><span>대기 이유</span></div>
+<div class="q"><span>분양 프로젝트 쇼츠용 B-roll 정리</span><span>이지현 사무실 AI</span><span class="chip s-block" style="justify-self:start">막힘</span><span>권한 해결 후</span><span>Drive '편집 초안' 쓰기 OFF</span></div>
+<div class="q"><span>쇼츠 제목 · 섬네일 문구 3안</span><span>카피라이터 AI</span><span class="chip s-rev" style="justify-self:start">검수 중</span><span>—</span><span>검수 AI 확인 중</span></div>
+<div class="q"><span>주간 쇼츠 일정안</span><span>기획 AI</span><span class="chip s-sched" style="justify-self:start">예약</span><span>월 09:00</span><span>예약 시간 대기</span></div>
+<div class="q"><span>주간 회의록 정리</span><span>운영 관리 AI</span><span class="chip s-sched" style="justify-self:start">예약</span><span>금 16:00</span><span>예약 시간 대기</span></div>
+<div class="q"><span>분양 자료 정리</span><span>분양 담당 AI</span><span class="chip s-block" style="justify-self:start">막힘</span><span>연결 승인 후</span><span>Dropbox 관리자 승인 필요</span></div>
+<div class="q"><span>문의 답변 초안 2건</span><span>고객 문의 AI</span><span class="chip s-appr" style="justify-self:start">승인 대기</span><span>—</span><a href="D7-Approval.dc.html">승인함에서 확인 ›</a></div>
+</div>
+</div>
+</div>
+<div style="border-top:1px dashed #c4c4ce;padding-top:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px 16px;font-size:12px">
+<div style="display:flex;gap:6px;align-items:center"><span class="mk">1</span>요청 제출 → 실장 추천 카드 표시</div>
+<div style="display:flex;gap:6px;align-items:center"><span class="mk">2</span>담당 변경 → 02 실장 상세</div>
+<div style="display:flex;gap:6px;align-items:center"><span class="mk">3</span>권한 먼저 설정 → 05 권한 표</div>
+<div style="display:flex;gap:6px;align-items:center"><span class="mk">4</span>상세 보기 → 03 전문 AI 상세</div>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

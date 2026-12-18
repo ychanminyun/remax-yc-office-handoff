@@ -1,0 +1,398 @@
+[
+  {
+    "id": "agent-001",
+    "outfit": "navy-blazer",
+    "collection": "tailored",
+    "file": "10_agents/large-map/aof_agent_001-navy-blazer_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_001-navy-blazer_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-002",
+    "outfit": "cream-suit",
+    "collection": "tailored",
+    "file": "10_agents/large-map/aof_agent_002-cream-suit_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_002-cream-suit_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-003",
+    "outfit": "olive-waistcoat",
+    "collection": "tailored",
+    "file": "10_agents/large-map/aof_agent_003-olive-waistcoat_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_003-olive-waistcoat_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-004",
+    "outfit": "burgundy-blazer",
+    "collection": "tailored",
+    "file": "10_agents/large-map/aof_agent_004-burgundy-blazer_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_004-burgundy-blazer_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-005",
+    "outfit": "camel-trench",
+    "collection": "tailored",
+    "file": "10_agents/large-map/aof_agent_005-camel-trench_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_005-camel-trench_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-006",
+    "outfit": "charcoal-suit",
+    "collection": "tailored",
+    "file": "10_agents/large-map/aof_agent_006-charcoal-suit_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_006-charcoal-suit_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-007",
+    "outfit": "cobalt-jacket",
+    "collection": "tailored",
+    "file": "10_agents/large-map/aof_agent_007-cobalt-jacket_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_007-cobalt-jacket_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-008",
+    "outfit": "ivory-cardigan",
+    "collection": "tailored",
+    "file": "10_agents/large-map/aof_agent_008-ivory-cardigan_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_008-ivory-cardigan_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-009",
+    "outfit": "pinstripe",
+    "collection": "tailored",
+    "file": "10_agents/large-map/aof_agent_009-pinstripe_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_009-pinstripe_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-010",
+    "outfit": "denim-overalls",
+    "collection": "creative",
+    "file": "10_agents/large-map/aof_agent_010-denim-overalls_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_010-denim-overalls_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-011",
+    "outfit": "lilac-beret",
+    "collection": "creative",
+    "file": "10_agents/large-map/aof_agent_011-lilac-beret_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_011-lilac-beret_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-012",
+    "outfit": "coral-bandana",
+    "collection": "creative",
+    "file": "10_agents/large-map/aof_agent_012-coral-bandana_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_012-coral-bandana_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-013",
+    "outfit": "striped-tee",
+    "collection": "creative",
+    "file": "10_agents/large-map/aof_agent_013-striped-tee_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_013-striped-tee_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-014",
+    "outfit": "mustard-smock",
+    "collection": "creative",
+    "file": "10_agents/large-map/aof_agent_014-mustard-smock_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_014-mustard-smock_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-015",
+    "outfit": "teal-jumpsuit",
+    "collection": "creative",
+    "file": "10_agents/large-map/aof_agent_015-teal-jumpsuit_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_015-teal-jumpsuit_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-016",
+    "outfit": "indigo-apron",
+    "collection": "creative",
+    "file": "10_agents/large-map/aof_agent_016-indigo-apron_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_016-indigo-apron_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-017",
+    "outfit": "plum-wrap",
+    "collection": "creative",
+    "file": "10_agents/large-map/aof_agent_017-plum-wrap_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_017-plum-wrap_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-018",
+    "outfit": "orange-bomber",
+    "collection": "creative",
+    "file": "10_agents/large-map/aof_agent_018-orange-bomber_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_018-orange-bomber_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-019",
+    "outfit": "sage-hoodie",
+    "collection": "casual",
+    "file": "10_agents/large-map/aof_agent_019-sage-hoodie_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_019-sage-hoodie_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-020",
+    "outfit": "varsity-jacket",
+    "collection": "casual",
+    "file": "10_agents/large-map/aof_agent_020-varsity-jacket_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_020-varsity-jacket_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-021",
+    "outfit": "mustard-sweater",
+    "collection": "casual",
+    "file": "10_agents/large-map/aof_agent_021-mustard-sweater_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_021-mustard-sweater_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-022",
+    "outfit": "plaid-flannel",
+    "collection": "casual",
+    "file": "10_agents/large-map/aof_agent_022-plaid-flannel_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_022-plaid-flannel_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-023",
+    "outfit": "denim-jacket",
+    "collection": "casual",
+    "file": "10_agents/large-map/aof_agent_023-denim-jacket_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_023-denim-jacket_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-024",
+    "outfit": "rose-cardigan",
+    "collection": "casual",
+    "file": "10_agents/large-map/aof_agent_024-rose-cardigan_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_024-rose-cardigan_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-025",
+    "outfit": "navy-polo",
+    "collection": "casual",
+    "file": "10_agents/large-map/aof_agent_025-navy-polo_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_025-navy-polo_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-026",
+    "outfit": "mint-pullover",
+    "collection": "casual",
+    "file": "10_agents/large-map/aof_agent_026-mint-pullover_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_026-mint-pullover_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-027",
+    "outfit": "maroon-rugby",
+    "collection": "casual",
+    "file": "10_agents/large-map/aof_agent_027-maroon-rugby_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_027-maroon-rugby_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-028",
+    "outfit": "black-turtleneck",
+    "collection": "studio",
+    "file": "10_agents/large-map/aof_agent_028-black-turtleneck_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_028-black-turtleneck_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-029",
+    "outfit": "khaki-utility",
+    "collection": "studio",
+    "file": "10_agents/large-map/aof_agent_029-khaki-utility_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_029-khaki-utility_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-030",
+    "outfit": "lavender-shirt",
+    "collection": "studio",
+    "file": "10_agents/large-map/aof_agent_030-lavender-shirt_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_030-lavender-shirt_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-031",
+    "outfit": "blue-workshirt",
+    "collection": "studio",
+    "file": "10_agents/large-map/aof_agent_031-blue-workshirt_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_031-blue-workshirt_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-032",
+    "outfit": "copper-knit",
+    "collection": "studio",
+    "file": "10_agents/large-map/aof_agent_032-copper-knit_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_032-copper-knit_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-033",
+    "outfit": "green-vest",
+    "collection": "studio",
+    "file": "10_agents/large-map/aof_agent_033-green-vest_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_033-green-vest_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-034",
+    "outfit": "sand-overshirt",
+    "collection": "studio",
+    "file": "10_agents/large-map/aof_agent_034-sand-overshirt_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_034-sand-overshirt_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-035",
+    "outfit": "red-trackjacket",
+    "collection": "studio",
+    "file": "10_agents/large-map/aof_agent_035-red-trackjacket_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_035-red-trackjacket_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  },
+  {
+    "id": "agent-036",
+    "outfit": "cyan-windbreaker",
+    "collection": "studio",
+    "file": "10_agents/large-map/aof_agent_036-cyan-windbreaker_idle-front_v001.png",
+    "master": "10_agents/masters/aof_agent_036-cyan-windbreaker_idle-front_v001.png",
+    "pivotPx": [
+      28,
+      58
+    ]
+  }
+]

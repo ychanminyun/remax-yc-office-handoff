@@ -1,0 +1,1 @@
+ALTER TABLE `office_shared_assets` ADD `visibility` text DEFAULT 'shared' NOT NULL;

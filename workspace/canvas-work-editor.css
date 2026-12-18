@@ -1,0 +1,64 @@
+.canvas-work-editor,
+.canvas-work-editor :is(.panel-body, form, .field, fieldset, .canvas-job-label) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.canvas-work-editor :is(input:not([type="radio"]), select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.canvas-job-picker {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 0;
+  padding: 10px 12px;
+}
+
+.canvas-job-picker legend { padding: 0 4px; font-weight: 700; }
+.canvas-job-options { max-height: 18rem; overflow-y: auto; }
+.canvas-job-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  padding: 9px 8px;
+  cursor: pointer;
+}
+.canvas-job-option + .canvas-job-option { border-top: 1px solid var(--line); }
+.canvas-job-option input { margin: 3px 0; }
+.canvas-job-label { display: grid; gap: 4px; overflow-wrap: anywhere; }
+.canvas-job-label small { color: var(--muted); }
+.canvas-job-label b { font-weight: 600; }
+
+.canvas-quick-share-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.canvas-quick-share-heading h3 { margin: 0; }
+.canvas-quick-share-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+.canvas-quick-share-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.canvas-quick-share-list .btn-s { grid-column: 2; justify-self: start; max-width: 100%; }
+.canvas-manual-entry { margin-top: 12px; }
+.canvas-manual-entry form { margin-top: 10px; }

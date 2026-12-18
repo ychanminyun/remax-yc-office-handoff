@@ -1,0 +1,40 @@
+.team-widgets { display: grid; gap: 16px; min-width: 0; }
+.team-widget-toolbar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.team-widget { position: relative; display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
+.team-widget[data-drop="true"] { outline: 2px solid currentColor; outline-offset: 3px; }
+.team-widget .panel-head { flex: none; }
+.team-widget-body { flex: 1; min-height: 0; overflow: auto; }
+.team-widget:has(.team-widget-resize) .team-widget-body { padding-bottom: 55px; }
+.team-widget-handles { display: flex; gap: 6px; align-items: center; }
+.team-widget-drag { cursor: grab; touch-action: none; }
+.team-widget-drag:active { cursor: grabbing; }
+.team-widget-resize {
+  position: absolute; bottom: 5px; right: 5px; z-index: 1; width: 70px; height: 38px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: inherit;
+  cursor: nwse-resize; touch-action: none; user-select: none; font: inherit;
+}
+.team-widget-stack { display: grid; gap: 12px; }
+.team-widget-stack > a { justify-self: start; }
+.team-office-card {
+  display: grid; align-content: start; gap: 8px; padding: 16px; border: 1px solid var(--line);
+  background: var(--surface); min-width: 0; border-radius: 10px;
+}
+.team-office-card[data-selected="true"] { border-color: currentColor; box-shadow: inset 3px 0 #ff1200; }
+.team-office-card-title { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.team-office-card-title .team-shield {
+  display: inline-flex; align-items: center; gap: 6px; width: auto;
+  padding: 5px 8px; font-size: .78rem; font-weight: 700; box-shadow: none;
+}
+.team-shield svg, .team-key-status { color: var(--muted); }
+.team-shield[data-configured="true"] svg, .team-key-status[data-configured="true"] { color: light-dark(#177240, #77d99c); }
+.team-shield[data-configured="false"] svg, .team-key-status[data-configured="false"] { color: light-dark(#b41829, #ff9696); }
+.team-key-preview, .team-credentials li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.team-key-preview { padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.team-key-preview label { display: grid; gap: 4px; min-width: 0; }
+.team-key-preview .btn-s { align-self: flex-end; }
+.team-credentials { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.team-key-mask { font-family: var(--font-site); letter-spacing: .12em; }
+@media (max-width: 600px) {
+  .team-widget { width: 100% !important; }
+  .team-widget .panel-head { flex-wrap: wrap; gap: 8px; }
+}

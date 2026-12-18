@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'self'">
+<meta charset="utf-8">
+<title>화면 크기별 재배치</title>
+<link rel="stylesheet" href="./typography.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+.r{font-family:'Noto Sans KR',system-ui,sans-serif;color:#1f1f24;background:#f6f6f8;font-size:14px;line-height:1.5}
+.lbl{font-size:12px;color:#5f5f6b}
+.muted{color:#5f5f6b}
+.demo{font-size:12px;font-weight:700;color:#7a4a06;background:#fdf0de;border:1px dashed #c98a2e;border-radius:4px;padding:0 6px}
+.sc{background:#fff;border:1px solid #d4d4dc;border-radius:12px;padding:14px 18px;display:flex;flex-direction:column;gap:8px}
+.n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#1f1f24;color:#fff;font-size:12px;font-weight:700;flex:none}
+.cv{position:relative;border:1px solid #b9b9c4;border-radius:8px;padding:18px;background:#fff linear-gradient(90deg,#eef0f5 0,#eef0f5 36px,transparent 36px,transparent 48px) 0 0/48px 100% content-box;overflow:hidden;flex:none}
+.cv.m{background:#fff}
+.b{position:absolute;background:#fff;border:1px solid #9a9aa6;border-radius:6px;padding:4px 8px;font-size:12px;font-weight:700;color:#1f1f24}
+.b.key{border:2px solid #1f2433;background:#f5f6f9;color:#1f2433}
+.b.btn{background:#1f2433;color:#fff;border-color:#1f2433}
+.o{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9px;background:#1f1f24;color:#fff;font-size:12px;margin-right:4px}
+.t{display:grid;grid-template-columns:130px repeat(3,minmax(0,1fr));gap:8px;padding:6px 10px;border-top:1px solid #e4e4ea;font-size:13px}
+</style>
+<style data-yc-brand="">:root {
+  --yc-logo-light: url('../brand/yc-full-02.png');
+  --yc-logo-dark: url('../brand/yc-full-12.png');
+  --yc-red: #ff1200; --yc-blue: #0043ff; --yc-wine: #660000;
+  --yc-night: #000e35; --yc-paper: #f7f5ee; --yc-black: #000000;
+}
+html { background:var(--yc-paper); }
+/* Brand the navigation and dashboard without processing artwork or text pixels. */
+body :is(.ws-brand,.yc-logo,.brand-chip) .yc-wordmark,.r .yc-wordmark {
+  display:inline-block;width:142px;height:34px;
+  background:transparent var(--yc-logo-image,var(--yc-logo-light)) center / contain no-repeat;
+  border:0;box-shadow:none;border-radius:0;
+  vertical-align:middle;flex:none;
+}
+.yc-brand,.yc-loading,.ws[data-theme="dark"] .ws-brand,html[data-office-theme="dark"] .brand-chip,.r .yc-logo-on-dark {--yc-logo-image:var(--yc-logo-dark);}
+body .ws-side .ws-brand {align-items:flex-start;flex-direction:column;gap:2px;}
+body .ws-nav a.active,.r .nav a.on {background:var(--yc-paper);color:var(--yc-wine);box-shadow:inset 3px 0 var(--yc-red);}
+body .ws[data-theme="dark"] .ws-nav a.active {background:var(--yc-night);color:var(--yc-paper);}
+body :is(.od-bar,.yc-brand) {background:var(--yc-night);color:var(--yc-paper);}
+body .od {--od-ink:var(--yc-night);--od-paper:var(--yc-paper);}
+body .od-actions a,body .od-actions button {border-radius:0;}
+body .od-metrics button[aria-expanded="true"] {background:var(--yc-night);color:var(--yc-paper);}
+body .od-body {background:var(--yc-paper);}
+body .yc-auth {--yc-red:var(--yc-wine);--yc-navy:var(--yc-night);}
+body .od-list input[type=checkbox] {accent-color:var(--yc-wine);}
+body :is(.fp-scale[data-floor-zoomed],.fp-scale[data-floor-zoomed] .fp-hit,.fp-scale[data-floor-zoomed] .oa.pick) {cursor:grab;user-select:none;}
+body .fp-scale[data-floor-panning],body .fp-scale[data-floor-panning] * {cursor:grabbing !important;}
+@media(max-width:760px){body .ws .ws-brand{display:none;}}
+
+.ofc-dashboard > a.btn {display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:32px;padding:4px 12px;line-height:1.25;text-align:center;}
+body .wc .wc-tabs button.on, body .pc .pc-tabs button.on {background:#f7f5ee;color:#660000;box-shadow:inset 3px 0 0 #ff1200;}
+body .wc, body .pc .pc-body {background:#f2ead8;}
+body .wc .wc-msg:not(.me), body .pc .pc-msg:not(.me) {background:#f8efdd;}
+body .wc .wc-send textarea, body .wc textarea:is([aria-label="1:1 대화"],[aria-label="팀 메시지"]), body .pc .pc-send textarea {background:#fff;color:#30202c;}
+.team-settings-form {display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+.team-settings-form label,.team-login label {display:grid;gap:5px;font-size:14px;font-weight:700;}
+.team-settings-form select,.team-settings-form input {max-width:100%;}
+.team-credentials {padding:0;list-style:none;}
+.team-credentials li {display:flex;align-items:center;justify-content:space-between;padding:6px 0;}
+.team-login {display:grid;gap:12px;margin-top:12px;}
+.team-login input,.team-login select {min-height:40px;border:1px solid currentColor;background:#fff;color:#000e35;padding:6px 12px;}
+</style>
+</helmet>
+<div class="r" style="position:relative;width:1440px;height:1080px;padding:32px 60px;display:flex;flex-direction:column;gap:14px;overflow:hidden;outline:16px solid #0f2557;outline-offset:-16px">
+<div data-tier="admin" aria-label="볼 수 있는 역할" style="position:absolute;left:28px;bottom:0;height:16px;line-height:16px;z-index:5;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:0;background:#0f2557;color:#fff;font-size:12px;font-weight:700;font-family:'Noto Sans KR',system-ui,sans-serif">Admin 전용</div>
+<div><div class="lbl" style="color:#1f2433;font-weight:700">08-③ 장면 · 영상 제작 대시보드 · 75% 축소 표시</div>
+<h1 style="margin:2px 0 0;font-size:26px">화면 크기에 따라 재배치 — 모바일에서는 세로로 쌓기</h1>
+<div class="muted">작은 화면에서는 읽는 순서(위 → 아래, 왼쪽 → 오른쪽)대로 쌓아요. 가로로 넘치거나 겹치지 않고 캔버스 높이만 늘어나요.</div></div>
+<div style="display:flex;gap:28px;align-items:flex-start">
+<div class="sc">
+<div style="display:flex;gap:8px;align-items:center"><span class="n">D</span><b>데스크톱 · 12열</b></div>
+<div class="cv" style="width:600px;height:264px">
+<div class="b btn" style="left:18px;top:18px;width:132px;height:36px"><span class="o">1</span>새 업무 요청</div>
+<div class="b" style="left:18px;top:66px;width:180px;height:84px"><span class="o">2</span>에이전트 카드</div>
+<div class="b key" style="left:210px;top:66px;width:180px;height:132px"><span class="o">3</span>승인함</div>
+<div class="b key" style="left:402px;top:66px;width:180px;height:132px"><span class="o">4</span>캘린더</div>
+<div class="b" style="left:18px;top:162px;width:180px;height:84px"><span class="o">5</span>Notion 자료</div>
+</div>
+<div class="lbl">검은 번호 = 읽는 순서 · 승인함과 캘린더가 나란히</div>
+</div>
+<div class="sc">
+<div style="display:flex;gap:8px;align-items:center"><span class="n">T</span><b>태블릿 · 6열</b></div>
+<div class="cv" style="width:312px;height:312px">
+<div class="b btn" style="left:18px;top:18px;width:132px;height:36px"><span class="o">1</span>새 업무</div>
+<div class="b" style="left:18px;top:66px;width:132px;height:84px"><span class="o">2</span>에이전트</div>
+<div class="b key" style="left:162px;top:66px;width:132px;height:132px"><span class="o">3</span>승인함</div>
+<div class="b key" style="left:18px;top:162px;width:132px;height:132px"><span class="o">4</span>캘린더</div>
+<div class="b" style="left:162px;top:210px;width:132px;height:84px"><span class="o">5</span>Notion</div>
+</div>
+<div class="lbl">반씩 나눠 2열로 · 높이 늘어남</div>
+</div>
+<div class="sc">
+<div style="display:flex;gap:8px;align-items:center"><span class="n">M</span><b>모바일 · 1열</b></div>
+<div class="cv m" style="width:220px;height:552px">
+<div class="b btn" style="left:18px;top:18px;width:184px;height:36px"><span class="o">1</span>새 업무 요청</div>
+<div class="b" style="left:18px;top:66px;width:184px;height:84px"><span class="o">2</span>에이전트 카드</div>
+<div class="b key" style="left:18px;top:162px;width:184px;height:132px"><span class="o">3</span>승인함</div>
+<div class="b key" style="left:18px;top:306px;width:184px;height:132px"><span class="o">4</span>캘린더</div>
+<div class="b" style="left:18px;top:450px;width:184px;height:84px"><span class="o">5</span>Notion 자료</div>
+</div>
+<div class="lbl">승인함 → 캘린더 세로로 · 블록 사이 16px 유지</div>
+</div>
+</div>
+<div style="display:flex;gap:16px;align-items:flex-start">
+<div class="sc" style="padding:0;overflow:hidden;gap:0;flex:1;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;gap:12px"><b>저장되는 값 — 화면 크기별 그리드 좌표 (픽셀 아님)</b><span class="lbl">사무실에만 저장 · Notion 원본 · 계정 권한 그대로</span></div>
+<div class="t" style="background:#f6f6f8;font-size:12px;font-weight:700;color:#45454f"><span>블록</span><span>데스크톱 12열</span><span>태블릿 6열</span><span>모바일 1열</span></div>
+<div class="t"><span>새 업무 요청</span><span>열 1–3 · 행 1</span><span>열 1–3 · 행 1</span><span>순서 1 · 높이 1</span></div>
+<div class="t"><span>에이전트 카드</span><span>열 1–4 · 행 2–3</span><span>열 1–3 · 행 2–3</span><span>순서 2 · 높이 2</span></div>
+<div class="t"><span>승인함</span><span>열 5–8 · 행 2–4</span><span>열 4–6 · 행 2–4</span><span>순서 3 · 높이 3</span></div>
+<div class="t" style="background:#f5f6f9"><span>캘린더</span><span>열 9–12 · 행 2–4</span><span>열 1–3 · 행 4–6</span><span>순서 4 · 높이 3</span></div>
+<div class="t"><span>Notion 자료</span><span>열 1–4 · 행 4–5</span><span>열 4–6 · 행 5–6</span><span>순서 5 · 높이 2</span></div>
+</div>
+<div style="width:340px;flex:none;display:flex;flex-direction:column;gap:10px">
+<div class="sc" style="gap:6px">
+<b>모바일만 따로 조정</b>
+<div style="font-size:13px">캘린더 ⋯ › <b>위로</b> → 모바일 순서 3 ↔ 4</div>
+<div class="lbl">데스크톱 · 태블릿 배치는 그대로. 키보드 화살표로도 이동 가능.</div>
+</div>
+<div class="sc" style="gap:6px;border-color:#9fd6c4">
+<b>성공 기준</b>
+<div style="font-size:13px">☑ 저장하고 다시 열어도 배치가 같음</div>
+<div style="font-size:13px">☑ 모든 화면 크기에서 겹침 없음</div>
+<div style="font-size:13px">☑ 바깥 여백 24px · 간격 16px 침범 없음</div>
+<div style="font-size:13px">☑ 가로 넘침 없이 높이만 늘어남</div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

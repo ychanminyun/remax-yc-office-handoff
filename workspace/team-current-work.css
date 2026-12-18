@@ -1,0 +1,57 @@
+.team-work-controls, .team-work-controls label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.team-work-controls { gap: 10px 16px; margin-bottom: 14px; }
+.team-work-controls button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--surface); }
+.team-work-table-scroll { container: team-work-table / inline-size; }
+.team-work-table { table-layout: fixed; line-height: 1.45; }
+.team-work-agent-col { width: 18%; }
+.team-work-status-col { width: 110px; }
+.team-work-time-col { width: 136px; }
+.team-work-table :is(td, th) { padding: 9px 12px; vertical-align: top; }
+.team-work-table thead th { background: var(--surface-2); color: var(--text); white-space: nowrap; }
+.team-work-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface-2) 65%, transparent); }
+.team-work-table tbody tr:last-child th { border-bottom: 0; }
+.team-work-table th[scope="row"] { color: var(--text); font-size: 14px; text-align: start; overflow-wrap: anywhere; }
+.team-work-state-cell .badge, .team-work-moment { white-space: nowrap; }
+.team-work-moment { display: block; font-variant-numeric: tabular-nums; }
+.team-work-moment span { display: block; color: var(--muted); font-size: 12px; }
+.team-work-moment b { display: block; color: var(--text); font-size: 15px; }
+.team-work-time-cell { border-inline-start: 1px solid var(--line); word-break: keep-all; }
+.team-work-assignment-time { margin-top: 3px; }
+.team-work-assignment-time time { font-variant-numeric: tabular-nums; }
+.team-work-mobile-label { display: none; }
+@container team-work-table (max-width: 680px) {
+  .team-work-table, .team-work-table tbody { display: block; }
+  .team-work-table colgroup { display: none; }
+  .team-work-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .team-work-table tbody tr {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start;
+    gap: 7px 12px; padding: 10px 12px; border-bottom: 1px solid var(--line);
+  }
+  .team-work-table tbody :is(th, td) { padding: 0; border: 0; }
+  .team-work-table .team-work-task-cell { grid-row: 2; grid-column: 1 / -1; }
+  .team-work-table .team-work-state-cell { grid-row: 1; grid-column: 2; justify-self: end; }
+  .team-work-table .team-work-time-cell { padding-top: 6px; border-top: 1px solid var(--line); }
+  .team-work-mobile-label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 2px; }
+  .team-work-table tr[data-assigned="false"] :is(.team-work-state-cell, .team-work-time-cell) { display: none; }
+}
+.team-current-work small { display: block; color: var(--muted); }
+.team-work-text { overflow-wrap: anywhere; }
+.team-work-text p { margin: 4px 0 0; color: var(--muted); white-space: pre-wrap; }
+.team-work-text summary { margin-top: 4px; color: var(--muted); cursor: pointer; }
+.team-work-cards { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,260px),1fr)); align-items: start; gap: 12px; }
+.team-work-card { position: relative; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); }
+.team-work-profile { display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
+.team-work-profile::after { position: absolute; inset: 0; border-radius: inherit; content: ""; }
+.team-work-profile:hover h3, .team-work-table th a:hover { text-decoration: underline; }
+.team-work-card :is(button, summary, form) { position: relative; }
+.team-work-table th a { color: inherit; }
+.team-work-empty, .team-work-actions { margin-top: 8px; }
+.team-work-editor { display: grid; gap: 8px; margin-top: 8px; width: 100%; }
+.team-work-editor textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; }
+.team-work-card h3, .team-work-card p { margin-block: 0; }
+.team-work-card ul { padding: 0; margin-bottom: 0; list-style: none; }
+.team-work-card li { display: grid; justify-items: start; gap: 6px; padding-block: 8px; border-top: 1px solid var(--line); }
+.team-work-card dl { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-size: 12px; }
+.team-work-card dt { color: var(--muted); }
+.team-work-card dd { margin: 0; }
+#activity { scroll-margin-block-start: 112px; }

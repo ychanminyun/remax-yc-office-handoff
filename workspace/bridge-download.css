@@ -1,0 +1,30 @@
+.yc-download .panel-head,.yc-download-top,.yc-download-actions,.yc-download ol{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.yc-download .panel-head,.yc-download-top{justify-content:space-between}
+.yc-download h2 small,.yc-download .panel-head span{font-size:13px;font-weight:600;padding:4px 9px;border-radius:8px;background:#8882;white-space:nowrap}
+.yc-download .panel-head span{background:#dff5e9;color:#125538}
+.yc-download-top>div:first-child{flex:1 1 340px}
+.yc-download .btn-s{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;text-decoration:none;white-space:normal}
+.yc-download .btn-s small{font-size:12px;opacity:.88}
+.yc-download p,.yc-download details{font-size:14px;line-height:1.6}
+.yc-download p{margin:5px 0;color:var(--muted)}
+.yc-download ol{margin:14px 0;padding:12px;gap:10px 20px;background:#89858710;border-radius:10px;list-style:none;counter-reset:step;font-size:13px}
+.yc-download li{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.yc-download li:before{counter-increment:step;content:counter(step);font-weight:700;text-align:center;line-height:22px;background:#89858722;border-radius:50%;width:22px}
+.yc-download summary{cursor:pointer;font-weight:600}
+.yc-download details[open] summary{margin-bottom:10px}
+.yc-download details a:not(.btn-s){text-decoration:underline}
+@media(max-width:600px){.yc-download ol{align-items:start;flex-direction:column}.yc-download-actions,.yc-download .btn-s{width:100%}}
+.yc-guides{border:1px solid var(--line,#8885);border-radius:12px;padding:16px;margin:12px 0;overflow-wrap:anywhere}
+.yc-guides>p{margin:6px 0 12px}
+.yc-guide{border-top:1px solid var(--line,#8885)}
+.yc-guide summary{padding:11px 0}
+.yc-guide:last-child:not([open]) summary{padding-bottom:0}
+.yc-guide[open]{padding-bottom:12px}
+.yc-guide[open] summary{margin-bottom:0!important}
+.yc-guide .yc-file-check{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+.yc-file-check .btn-s{position:relative;overflow:hidden}
+.yc-file-check .btn-s:focus-within{outline:2px solid currentColor;outline-offset:3px}
+.yc-file-check input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.yc-guide [role=status]:not(:empty){padding:10px;background:#8882;border-radius:8px;font-weight:600;margin-bottom:12px}
+.yc-download .yc-guide ol{display:grid;gap:10px;font-size:14px}
+.yc-download .yc-guide li{display:grid;grid-template-columns:22px 1fr;align-items:start;gap:10px}

@@ -1,0 +1,26 @@
+:root {
+  --button-radius: 10px;
+  --button-radius-compact: 8px;
+}
+
+/* Keep close corners concentric, then ease from the half-radius limit to the standalone radius. */
+:where(.yc-login-actions, .fp-menu, .more-pop, .bg-menu, .filter-tabs, .pxw-seg, .speed-group,
+       .pc, .fp-delete-dialog, .attendance-schedules fieldset, .fp-sheet-head, .op-header, .prompt-drop, .fp-history, .fp-zoom) {
+  --corner-inset: calc(var(--outer-border) + var(--outer-padding));
+  --half-radius: calc(var(--outer-radius) / 2);
+  --inner-radius: max(var(--half-radius), calc(var(--outer-radius) - var(--corner-inset)));
+}
+@supports (opacity: calc(1px / 1px)) {
+  :where(.yc-login-actions, .fp-menu, .more-pop, .bg-menu, .filter-tabs, .pxw-seg, .speed-group,
+         .pc, .fp-delete-dialog, .attendance-schedules fieldset, .fp-sheet-head, .op-header, .prompt-drop, .fp-history, .fp-zoom) {
+    --ease-end: calc(var(--button-radius) * 2);
+    /* Keep a positive span if the standalone button is much smaller than the frame. */
+    --ease-start: min(var(--half-radius), calc(var(--ease-end) - .01px));
+    --corner-progress: clamp(0, calc((var(--corner-inset) - var(--ease-start)) / (var(--ease-end) - var(--ease-start))), 1);
+    --corner-ease: calc(var(--corner-progress) * var(--corner-progress) * (3 - 2 * var(--corner-progress)));
+    --inner-radius: calc(
+      max(var(--half-radius), calc(var(--outer-radius) - var(--corner-inset))) * (1 - var(--corner-ease))
+      + var(--button-radius) * var(--corner-ease)
+    );
+  }
+}

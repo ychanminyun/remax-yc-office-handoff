@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YC Office 사무실 설정 이전</title>
+<style>
+body { margin: 3rem auto; padding: 0 1.2rem; max-width: 38rem; font: 1rem/1.6 system-ui; color-scheme: light dark }
+form { display: grid; gap: .9rem; justify-items: start }
+input, button { font: inherit } button { padding: .6rem 1rem; border: none; border-radius: .65rem; background: #055fc4; color: white; cursor: pointer } button:disabled { opacity: .55 }
+</style>
+<h1>사무실 설정 이전</h1>
+<p>관리자 사무실에 로그인한 브라우저에서 설정을 다운로드하세요. 이 파일에는 직원 매뉴얼과 기억이 들어 있으므로 관리자에게만 전달하세요.</p>
+<p id="notice" role="status">관리자 로그인 상태를 확인하고 있습니다.</p>
+<p><a id="login" href="/login" target="_blank" rel="noopener" hidden>관리자 사무실 로그인 (새 탭)</a></p>
+<p><button id="download" disabled>사무실 설정 다운로드</button></p>
+<details hidden>
+  <summary>새 사이트에 설정 복원</summary>
+  <p>새 사이트의 관리자 계정으로 로그인하고 복원 기능을 활성화한 뒤 백업을 선택하세요. 동일한 ID의 설정은 백업 값으로 바뀝니다.</p>
+  <form id="restore">
+    <label for="backup">설정 백업 파일</label>
+    <input id="backup" type="file" accept=".json,application/json" required>
+    <button>설정 복원</button>
+    <output id="status" role="status"></output>
+  </form>
+</details>
+<script type="module" src="/handoff/restore.mjs"></script>
+</html>

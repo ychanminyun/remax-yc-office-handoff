@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'self'">
+<meta charset="utf-8">
+<title>역할별 접근 범위</title>
+<link rel="stylesheet" href="./typography.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#1f2433;text-decoration:none}a:hover{color:#000000}
+.r{font-family:'Noto Sans KR',system-ui,sans-serif;color:#1f1f24;background:#f6f6f8;font-size:14px;line-height:1.5}
+.lbl{font-size:12px;color:#5f5f6b}
+.muted{color:#5f5f6b}
+.demo{font-size:12px;font-weight:700;color:#7a4a06;background:#fdf0de;border:1px dashed #c98a2e;border-radius:4px;padding:0 6px}
+.sc{background:#fff;border:1px solid #d4d4dc;border-radius:12px;padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.tr{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));gap:10px;align-items:center;padding:7px 12px;border-top:1px solid #ececf0;font-size:13px}
+.y{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:#0f5e4a}
+.n{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:#8f1f1f}
+.role{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.role i{width:26px;height:26px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-style:normal}
+.hdr{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#fff;border:1px solid #d4d4dc;border-bottom:none;border-radius:10px 10px 0 0;font-size:13px}
+.path{height:32px;display:flex;align-items:center;padding:0 14px;background:#fff;border:1px solid #d4d4dc;font-size:12px}
+.logo{display:flex;align-items:center;gap:6px}
+.logo i{width:22px;height:22px;border-radius:5px;background:#c8312a;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-style:normal}
+</style>
+<style data-yc-brand="">:root {
+  --yc-logo-light: url('../brand/yc-full-02.png');
+  --yc-logo-dark: url('../brand/yc-full-12.png');
+  --yc-red: #ff1200; --yc-blue: #0043ff; --yc-wine: #660000;
+  --yc-night: #000e35; --yc-paper: #f7f5ee; --yc-black: #000000;
+}
+html { background:var(--yc-paper); }
+/* Brand the navigation and dashboard without processing artwork or text pixels. */
+body :is(.ws-brand,.yc-logo,.brand-chip) .yc-wordmark,.r .yc-wordmark {
+  display:inline-block;width:142px;height:34px;
+  background:transparent var(--yc-logo-image,var(--yc-logo-light)) center / contain no-repeat;
+  border:0;box-shadow:none;border-radius:0;
+  vertical-align:middle;flex:none;
+}
+.yc-brand,.yc-loading,.ws[data-theme="dark"] .ws-brand,html[data-office-theme="dark"] .brand-chip,.r .yc-logo-on-dark {--yc-logo-image:var(--yc-logo-dark);}
+body .ws-side .ws-brand {align-items:flex-start;flex-direction:column;gap:2px;}
+body .ws-nav a.active,.r .nav a.on {background:var(--yc-paper);color:var(--yc-wine);box-shadow:inset 3px 0 var(--yc-red);}
+body .ws[data-theme="dark"] .ws-nav a.active {background:var(--yc-night);color:var(--yc-paper);}
+body :is(.od-bar,.yc-brand) {background:var(--yc-night);color:var(--yc-paper);}
+body .od {--od-ink:var(--yc-night);--od-paper:var(--yc-paper);}
+body .od-actions a,body .od-actions button {border-radius:0;}
+body .od-metrics button[aria-expanded="true"] {background:var(--yc-night);color:var(--yc-paper);}
+body .od-body {background:var(--yc-paper);}
+body .yc-auth {--yc-red:var(--yc-wine);--yc-navy:var(--yc-night);}
+body .od-list input[type=checkbox] {accent-color:var(--yc-wine);}
+body :is(.fp-scale[data-floor-zoomed],.fp-scale[data-floor-zoomed] .fp-hit,.fp-scale[data-floor-zoomed] .oa.pick) {cursor:grab;user-select:none;}
+body .fp-scale[data-floor-panning],body .fp-scale[data-floor-panning] * {cursor:grabbing !important;}
+@media(max-width:760px){body .ws .ws-brand{display:none;}}
+
+.ofc-dashboard > a.btn {display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:32px;padding:4px 12px;line-height:1.25;text-align:center;}
+body .wc .wc-tabs button.on, body .pc .pc-tabs button.on {background:#f7f5ee;color:#660000;box-shadow:inset 3px 0 0 #ff1200;}
+body .wc, body .pc .pc-body {background:#f2ead8;}
+body .wc .wc-msg:not(.me), body .pc .pc-msg:not(.me) {background:#f8efdd;}
+body .wc .wc-send textarea, body .wc textarea:is([aria-label="1:1 대화"],[aria-label="팀 메시지"]), body .pc .pc-send textarea {background:#fff;color:#30202c;}
+.team-settings-form {display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+.team-settings-form label,.team-login label {display:grid;gap:5px;font-size:14px;font-weight:700;}
+.team-settings-form select,.team-settings-form input {max-width:100%;}
+.team-credentials {padding:0;list-style:none;}
+.team-credentials li {display:flex;align-items:center;justify-content:space-between;padding:6px 0;}
+.team-login {display:grid;gap:12px;margin-top:12px;}
+.team-login input,.team-login select {min-height:40px;border:1px solid currentColor;background:#fff;color:#000e35;padding:6px 12px;}
+</style>
+</helmet>
+<div class="r" style="position:relative;width:1440px;height:1080px;padding:32px 60px;display:flex;flex-direction:column;gap:14px;overflow:hidden;outline:16px dashed #6b7280;outline-offset:-16px">
+<div data-tier="rule" aria-label="볼 수 있는 역할" style="position:absolute;left:28px;bottom:0;height:16px;line-height:16px;z-index:5;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:0;background:#6b7280;color:#fff;font-size:12px;font-weight:700;font-family:'Noto Sans KR',system-ui,sans-serif">규칙 설명 · 모든 역할</div>
+<div><div class="lbl" style="color:#c8312a;font-weight:700">00-④ / 로그인 역할별로 볼 수 있는 화면</div>
+<h1 style="margin:2px 0 0;font-size:26px">Admin은 전부, 팀 계정은 자기 팀 보드 + 하위 페이지 + 캔버스만</h1>
+<div class="muted">메뉴를 숨기는 것만이 아니라, 주소를 직접 입력해도 서버가 막아요.</div></div>
+<div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start">
+<div class="sc" style="padding:0;overflow:hidden;gap:0">
+<div class="tr" style="border-top:none;background:#f6f6f8;font-weight:700;font-size:12px;color:#45454f">
+<span>화면</span>
+<span class="role"><i style="background:#14213d;color:#fff">AD</i>Admin</span>
+<span class="role"><i style="background:#fbe9e8;color:#a3251f">YT</i>이지현 사무실</span>
+<span class="role"><i style="background:#e7edf8;color:#1d3f7a">KR</i>이경은 사무실</span>
+</div>
+<div class="tr" style="background:#fbfbfc"><b>로그인 후 첫 화면</b><span>관리자 홈</span><span>이지현 사무실 AI 보드</span><span>디자인 AI 보드</span></div>
+<div class="tr"><span>관리자 홈 (조직도 · 전문 AI 10)</span><span class="y">✓ 볼 수 있음</span><span class="n">✕ 막힘</span><span class="n">✕ 막힘</span></div>
+<div class="tr"><span>AI 총괄 실장 · 승인함 · 대기열 · 캘린더</span><span class="y">✓</span><span class="n">✕</span><span class="n">✕</span></div>
+<div class="tr"><span>연결 및 권한 · 접근 설정</span><span class="y">✓</span><span class="n">✕</span><span class="n">✕</span></div>
+<div class="tr" style="background:#fff8f7"><span><b>이지현 사무실 AI</b> 사무실 + 개요 · 업무 · 일정 · 활동 기록</span><span class="y">✓</span><span class="y">✓ 자기 팀</span><span class="n">✕</span></div>
+<div class="tr" style="background:#f6f8fd"><span><b>디자인 AI</b> 사무실 + 개요 · 업무 · 일정 · 활동 기록</span><span class="y">✓</span><span class="n">✕</span><span class="y">✓ 자기 팀</span></div>
+<div class="tr" style="background:#f6f2ff"><span><b>YT × KR 캔버스</b> · 연결된 작업 · 공유 자료 · 대화</span><span class="y">✓ 만들기 · 팀 지정</span><span class="y">✓ 함께</span><span class="y">✓ 함께</span></div>
+<div class="tr"><span>다른 8개 에이전트</span><span class="y">✓</span><span class="n">✕</span><span class="n">✕</span></div>
+<div class="tr"><span>권한 탭 · 이름 변경 · 공개 범위 바꾸기</span><span class="y">✓</span><span class="n">✕ 숨김</span><span class="n">✕ 숨김</span></div>
+<div class="tr"><span>업무 메모 · 자료 링크 · 수정 요청 남기기</span><span class="y">✓</span><span class="y">✓ 자기 팀</span><span class="y">✓ 자기 팀</span></div>
+<div class="tr"><span>결과물 최종 승인 · 외부 발송</span><span class="y">✓ 사람이 승인</span><span class="n">✕</span><span class="n">✕</span></div>
+<div class="tr"><span>왼쪽 위 YC Office를 누르면</span><span>관리자 홈</span><span>이지현 사무실 AI 보드</span><span>디자인 AI 보드</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div class="sc">
+<b>팀 계정이 관리자 화면 주소를 열면</b>
+<div style="border:1px solid #d4d4dc;border-radius:10px;padding:16px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8f1f1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+<b>이 화면은 관리자만 볼 수 있어요</b>
+<span class="lbl">이지현 사무실 계정으로 로그인되어 있어요.</span>
+<a href="T2-TeamView.dc.html" style="display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:8px;background:#14213d;color:#fff;font-weight:700">이지현 사무실 보드로 돌아가기</a>
+</div>
+<div class="lbl">다른 팀 보드 주소도 똑같이 막혀요 · 시도는 관리자 활동 기록에 남아요</div>
+</div>
+<div class="sc">
+<b>Admin은 팀 화면도 볼 수 있어요</b>
+<div style="border:1px solid #d4d4dc;border-radius:10px;padding:6px;width:260px;align-self:flex-end;box-shadow:0 6px 16px rgba(0,0,0,.08);font-size:13px">
+<div style="padding:6px 10px" class="lbl">관리자 계정 ▾</div>
+<div style="padding:6px 10px;border-top:1px solid #ececf0">팀 화면으로 보기 › 이지현 사무실</div>
+<div style="padding:6px 10px">팀 화면으로 보기 › 이경은 사무실</div>
+<div style="padding:6px 10px;border-top:1px solid #ececf0">로그아웃</div>
+</div>
+<div style="background:#fdf0de;border:1px solid #efc78a;border-radius:8px;padding:6px 10px;font-size:12px;color:#5c3804">관리자가 YT 팀 화면으로 보는 중 · <u>관리자 화면으로 돌아가기</u></div>
+<div class="lbl">홈 카드로 팀 보드를 여는 것(관리자 화면)과 '팀 화면으로 보기'(팀원이 보는 그대로) 둘 다 가능</div>
+</div>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+<div class="sc">
+<b>이경은 사무실 로그인 화면 상단</b>
+<div>
+<div class="hdr"><span class="logo"><span class="yc-wordmark" role="img" aria-label="REMAX YC Realty"></span></span><span style="display:inline-flex;align-items:center;padding:3px 10px;border-radius:8px;background:#e7edf8;color:#1d3f7a;font-weight:700;font-size:12px">이경은 사무실 ▾</span></div>
+<div class="path" style="border-radius:0 0 10px 10px"><b>디자인 AI</b><span class="lbl" style="margin-left:8px">팀 계정은 여기가 맨 위</span></div>
+</div>
+<div class="lbl">메뉴: 사무실 · 개요 · 업무 · 일정 · 활동 기록 (YT 팀 화면과 같은 구조)</div>
+</div>
+<div class="sc">
+<b>팀 로그인 ≠ 비밀번호 방문자(09)</b>
+<div style="font-size:13px;display:flex;flex-direction:column;gap:4px">
+<span><b>팀 로그인</b> · 로그인 페이지에서 팀 비밀번호 → 자기 팀 보드 + 하위 페이지</span>
+<span><b>비밀번호 방문자</b> · 에이전트 링크 + 그 에이전트 비밀번호 → 그 에이전트 한 곳, 관리자가 정한 읽기/쓰기만</span>
+</div>
+<div class="lbl">둘 다 관리자 화면에는 들어올 수 없어요</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

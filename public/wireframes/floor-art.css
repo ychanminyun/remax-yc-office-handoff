@@ -1,0 +1,24 @@
+.fp-floor { background: #eee0ca url(../office-art/tiles/hall.png) repeat; image-rendering: pixelated; }
+.fp-floor .fp-room { background: var(--floor) url(../office-art/tiles/cream.png) center/cover; background-blend-mode: multiply; }
+.fp-floor .fp-wall { background:#29394d; }
+.fp-floor .fp-sp { width:28px;height:30px;background: url(../office-art/agents/agent-001.png) 0 0 / 112px 180px;image-rendering:pixelated; }
+.fp-sp-head,.fp-sp-body,.fp-sp-paper {display:none}
+.fp-floor .fp-ws-art .fp-sp,.fp-floor .fp-boss .fp-sp { background-position-y:-150px; animation:wf-cycle 1040ms steps(4) infinite; }
+.fp-floor .fp-walker .fp-sp {background-position-y:-120px;animation:wf-cycle 580ms steps(4) infinite;}
+@keyframes wf-cycle {to{background-position-x:-112px}}
+@media(prefers-reduced-motion:reduce){.fp-floor .fp-sp{animation:none!important}}
+.fp-floor .fp-art .fp-table, .fp-floor .fp-room .fp-table {background:transparent url(../office-art/sprites/desk-oak.png) center/contain no-repeat;border:0;box-shadow:none;animation:none}
+.fp-floor .fp-art .fp-screen, .fp-floor .fp-room .fp-screen {background:transparent url(../office-art/sprites/laptop-silver-open.png) center/contain no-repeat;border:0;box-shadow:none;animation:none}
+.fp-floor .fp-art .fp-chair, .fp-floor .fp-room .fp-chair {background:transparent url(../office-art/sprites/chair-navy.png) center/contain no-repeat;border:0;box-shadow:none;animation:none}
+.fp-floor .fp-art .fp-cabinet, .fp-floor .fp-room .fp-cabinet {background:transparent url(../office-art/sprites/cabinet.png) center/contain no-repeat;border:0;box-shadow:none;animation:none}
+.fp-floor .fp-art .fp-boss-desk, .fp-floor .fp-room .fp-boss-desk {background:transparent url(../office-art/sprites/desk-reception.png) center/contain no-repeat;border:0;box-shadow:none;animation:none}
+.fp-floor .fp-art .fp-shelf, .fp-floor .fp-room .fp-shelf {background:transparent url(../office-art/sprites/bookshelf.png) center/contain no-repeat;border:0;box-shadow:none;animation:none}
+.fp-floor .fp-art .fp-sofa, .fp-floor .fp-room .fp-sofa {background:transparent url(../office-art/sprites/sofa-burgundy.png) center/contain no-repeat;border:0;box-shadow:none;animation:none}
+.fp-floor .fp-art .fp-couch, .fp-floor .fp-room .fp-couch {background:transparent url(../office-art/sprites/sofa-burgundy.png) center/contain no-repeat;border:0;box-shadow:none;animation:none}
+.fp-floor .fp-art .fp-coffee, .fp-floor .fp-room .fp-coffee {background:transparent url(../office-art/sprites/table-coffee.png) center/contain no-repeat;border:0;box-shadow:none;animation:none}
+.fp-floor .fp-art .fp-long, .fp-floor .fp-room .fp-long {background:transparent url(../office-art/sprites/table-conference.png) center/contain no-repeat;border:0;box-shadow:none;animation:none}
+.fp-floor .fp-art .fp-pot, .fp-floor .fp-room .fp-pot {background:transparent url(../office-art/sprites/plant-floor.png) center/contain no-repeat;border:0;box-shadow:none;animation:none}
+.fp-floor .fp-room .fp-long { width: min(70%,240px); height: 110px; }
+.fp-long i,.fp-boss-desk i { display:none; }
+.fp-floor .fp-long::before,.fp-floor .fp-long::after {left:18%;right:18%;height:21px;background:url(../office-art/sprites/chair-tan.png) left center / 32px 20px repeat-x;}
+.fp-floor .fp-couch {width:68px;height:40px;}

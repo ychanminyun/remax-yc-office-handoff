@@ -1,0 +1,78 @@
+.staff-office-tabs, .staff-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+.staff-office-tabs [aria-current="page"] {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+  color: var(--text);
+  font-weight: 800;
+}
+.staff-table-scroll { overflow-x: auto; min-width: 0; }
+.staff-table { border-collapse: collapse; width: 100%; text-align: start; }
+.staff-table th, .staff-table td { border-bottom: 1px solid var(--line); padding: 12px; text-align: start; }
+.staff-table td { overflow-wrap: anywhere; }
+.staff-table thead { background: var(--surface-2); color: var(--muted); }
+.staff-table tbody tr:last-child > * { border-bottom: 0; }
+.staff-table:not(.staff-table-managed) { min-width: 580px; }
+.staff-table-managed { min-width: 710px; }
+.staff-table-managed td:last-child { width: 36%; }
+.staff-table th:first-child { min-width: 9rem; }
+.staff-table .badge { min-width: max-content; }
+.staff-work { white-space: pre-wrap; }
+.staff-lead { display: block; margin-top: 3px; font-weight: 500; }
+.staff-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.staff-form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding: 14px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); }
+.staff-form label { display: grid; gap: 5px; }
+.staff-form input, .staff-form select { max-width: 100%; }
+.staff-departments { display: grid; list-style: none; gap: 8px; padding: 0; margin: 0; }
+.staff-departments > li { display: grid; grid-template-columns: auto minmax(0,1fr) minmax(8rem,auto) minmax(7rem,auto) auto; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); }
+.staff-department-toggle {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; min-width: 0; text-align: start;
+  padding: 6px 8px; border: 0; border-radius: var(--button-radius); color: var(--text);
+  background: transparent; cursor: pointer; font: inherit;
+}
+.staff-department-toggle:is(:hover,[aria-expanded="true"]) { background: var(--surface-2); }
+.staff-department-toggle::before { content: "▸"; color: var(--muted); }
+.staff-department-toggle[aria-expanded="true"]::before { content: "▾"; }
+.staff-department-content { grid-column: 1 / -1; }
+.staff-department-content > .row { margin-top: 10px; }
+.staff-department-content a { color: var(--text); font-weight: 700; text-decoration: none; }
+.staff-department-content a:hover { color: var(--accent); }
+.ws-content:has(.office-departments-page) .nav-trail .nt-path a { text-decoration: none; }
+.staff-common-rooms { list-style: none; margin: 0; padding: 0; }
+.staff-common-rooms li { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--line); }
+.staff-departments select { width: 100%; }
+.staff-stage { color: var(--muted); min-width: 1.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+.staff-department-input { flex: 1; min-width: min(15rem, 100%); }
+.staff-department { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+.staff-department summary { cursor: pointer; }
+.staff-department summary small { margin-inline-start: 8px; }
+.staff-department[open] summary { margin-bottom: 8px; }
+.staff-members { display: grid; list-style: none; gap: 8px; margin: 0; padding: 0; }
+.staff-members li { display: grid; grid-template-columns: minmax(8rem,1fr) auto minmax(0,3fr); gap: 8px; align-items: start; border-top: 1px solid var(--line); padding-block: 8px 0; }
+.staff-members span { overflow-wrap: anywhere; }
+@media (max-width: 850px) {
+  .staff-departments > li { grid-template-columns: auto repeat(2,minmax(0,1fr)); }
+  .staff-departments > li > :is(b,.staff-department-toggle) { grid-column: span 2; }
+  .staff-departments .attendance-dept-actions { grid-column: span 3; }
+}
+@media (max-width: 540px) {
+  .staff-members li { grid-template-columns: minmax(0,1fr) auto; }
+  .staff-members li > :last-child { grid-column: 1 / -1; }
+}
+
+.staff-view-bar nav { margin-inline-start: auto; flex-wrap: wrap; }
+.staff-view-bar nav [aria-current="page"] { background: var(--text); border-color: var(--text); color: var(--surface); }
+.staff-department-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.staff-department-card { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.staff-department-card > header { display: flex; align-items: center; gap: 8px; padding: 12px 14px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.staff-department-card > header h3 { flex: 1; margin: 0; font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+.staff-department-card > header .muted { font-size: 12px; white-space: nowrap; }
+.staff-department-color { width: 10px; height: 10px; flex: none; border: 1px solid var(--line-strong); border-radius: 3px; }
+.staff-department-card ul { list-style: none; margin: 0; padding: 0 12px; }
+.staff-department-card li { padding: 12px 0; }
+.staff-department-card li + li { border-top: 1px solid var(--line); }
+.staff-card-person { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 8px; }
+.staff-card-person h4 { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.staff-department-card p { margin: 6px 0 0; font-size: 13px; overflow-wrap: anywhere; }
+.staff-department-card .staff-actions { justify-content: flex-start; margin-top: 9px; }
+.staff-department-card .staff-actions .btn-s { min-height: 30px; padding-inline: 8px; font-size: 12px; }
+.staff-department-card p.staff-card-empty { padding: 10px 14px 14px; }

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'self'">
+<meta charset="utf-8">
+<title>계정 연결</title>
+<link rel="stylesheet" href="./typography.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#1f2433;text-decoration:none}a:hover{color:#000000}
+.r{font-family:'Noto Sans KR',system-ui,sans-serif;color:#1f1f24;background:#f6f6f8;font-size:14px;line-height:1.5}
+.card{background:#fff;border:1px solid #d4d4dc;border-radius:10px;padding:12px 14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:8px;border:1px solid #c4c4ce;background:#fff;color:#1f1f24;font-weight:500;font-size:14px;font-family:inherit}
+.btn.s{height:36px;padding:0 12px;font-size:13px}
+.btn.p{background:#1f2433;border-color:#1f2433;color:#fff}
+.chip{display:inline-block;padding:1px 10px;border-radius:99px;font-size:12px;font-weight:500;border:1px solid;white-space:nowrap}
+.s-wait{background:#f1f1f4;color:#45454f;border-color:#c9c9d2}
+.s-ok{background:#e3f4ef;color:#0f5e4a;border-color:#9fd6c4}
+.s-appr{background:#fdf0de;color:#7a4a06;border-color:#efc78a}
+.s-block{background:#fdeaea;color:#8f1f1f;border-color:#eeaaaa}
+.mk{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#c2410c;color:#fff;font-size:12px;font-weight:700;flex:none}
+.muted{color:#5f5f6b}
+.lbl{font-size:12px;color:#5f5f6b}
+.demo{font-size:12px;font-weight:700;color:#7a4a06;background:#fdf0de;border:1px dashed #c98a2e;border-radius:4px;padding:0 6px}
+.nav a,.nav span.x{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:8px;color:#1f1f24}
+.nav a.on{background:#eef0f5;color:#1f2433;font-weight:700}
+.tab{padding:8px 16px;border-bottom:2px solid transparent;color:#45454f}
+.tab.on{border-color:#1f2433;color:#1f2433;font-weight:700}
+.kv{display:grid;grid-template-columns:118px minmax(0,1fr);gap:2px 10px;font-size:13px}
+.kv span:nth-child(odd){color:#5f5f6b}
+.step{flex:1;min-width:0;border:1px solid #d4d4dc;border-radius:8px;padding:8px 10px;background:#fff;font-size:13px}
+.step.on{border:2px solid #1f2433;background:#f5f6f9}
+</style>
+<style data-yc-brand="">:root {
+  --yc-logo-light: url('../brand/yc-full-02.png');
+  --yc-logo-dark: url('../brand/yc-full-12.png');
+  --yc-red: #ff1200; --yc-blue: #0043ff; --yc-wine: #660000;
+  --yc-night: #000e35; --yc-paper: #f7f5ee; --yc-black: #000000;
+}
+html { background:var(--yc-paper); }
+/* Brand the navigation and dashboard without processing artwork or text pixels. */
+body :is(.ws-brand,.yc-logo,.brand-chip) .yc-wordmark,.r .yc-wordmark {
+  display:inline-block;width:142px;height:34px;
+  background:transparent var(--yc-logo-image,var(--yc-logo-light)) center / contain no-repeat;
+  border:0;box-shadow:none;border-radius:0;
+  vertical-align:middle;flex:none;
+}
+.yc-brand,.yc-loading,.ws[data-theme="dark"] .ws-brand,html[data-office-theme="dark"] .brand-chip,.r .yc-logo-on-dark {--yc-logo-image:var(--yc-logo-dark);}
+body .ws-side .ws-brand {align-items:flex-start;flex-direction:column;gap:2px;}
+body .ws-nav a.active,.r .nav a.on {background:var(--yc-paper);color:var(--yc-wine);box-shadow:inset 3px 0 var(--yc-red);}
+body .ws[data-theme="dark"] .ws-nav a.active {background:var(--yc-night);color:var(--yc-paper);}
+body :is(.od-bar,.yc-brand) {background:var(--yc-night);color:var(--yc-paper);}
+body .od {--od-ink:var(--yc-night);--od-paper:var(--yc-paper);}
+body .od-actions a,body .od-actions button {border-radius:0;}
+body .od-metrics button[aria-expanded="true"] {background:var(--yc-night);color:var(--yc-paper);}
+body .od-body {background:var(--yc-paper);}
+body .yc-auth {--yc-red:var(--yc-wine);--yc-navy:var(--yc-night);}
+body .od-list input[type=checkbox] {accent-color:var(--yc-wine);}
+body :is(.fp-scale[data-floor-zoomed],.fp-scale[data-floor-zoomed] .fp-hit,.fp-scale[data-floor-zoomed] .oa.pick) {cursor:grab;user-select:none;}
+body .fp-scale[data-floor-panning],body .fp-scale[data-floor-panning] * {cursor:grabbing !important;}
+@media(max-width:760px){body .ws .ws-brand{display:none;}}
+
+.ofc-dashboard > a.btn {display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:32px;padding:4px 12px;line-height:1.25;text-align:center;}
+body .wc .wc-tabs button.on, body .pc .pc-tabs button.on {background:#f7f5ee;color:#660000;box-shadow:inset 3px 0 0 #ff1200;}
+body .wc, body .pc .pc-body {background:#f2ead8;}
+body .wc .wc-msg:not(.me), body .pc .pc-msg:not(.me) {background:#f8efdd;}
+body .wc .wc-send textarea, body .wc textarea:is([aria-label="1:1 대화"],[aria-label="팀 메시지"]), body .pc .pc-send textarea {background:#fff;color:#30202c;}
+.team-settings-form {display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+.team-settings-form label,.team-login label {display:grid;gap:5px;font-size:14px;font-weight:700;}
+.team-settings-form select,.team-settings-form input {max-width:100%;}
+.team-credentials {padding:0;list-style:none;}
+.team-credentials li {display:flex;align-items:center;justify-content:space-between;padding:6px 0;}
+.team-login {display:grid;gap:12px;margin-top:12px;}
+.team-login input,.team-login select {min-height:40px;border:1px solid currentColor;background:#fff;color:#000e35;padding:6px 12px;}
+</style>
+</helmet>
+<div class="r" style="position:relative;width:1440px;height:1120px;display:flex;flex-direction:column;overflow:hidden;outline:16px solid #0f2557;outline-offset:-16px">
+<div data-tier="admin" aria-label="볼 수 있는 역할" style="position:absolute;left:28px;bottom:0;height:16px;line-height:16px;z-index:5;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:0;background:#0f2557;color:#fff;font-size:12px;font-weight:700;font-family:'Noto Sans KR',system-ui,sans-serif">Admin 전용</div>
+<header style="height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#fff;border-bottom:1px solid #d4d4dc">
+<div style="display:flex;align-items:center;gap:14px"><a href="Main.dc.html" aria-label="YC Office 홈(관리자 홈)으로" style="display:flex;align-items:center;gap:8px;color:#1f1f24"><span class="yc-wordmark" role="img" aria-label="REMAX YC Realty"></span></a><span class="lbl">/</span><span>REMAX YC REALTY 워크스페이스 ▾</span></div>
+<div style="display:flex;align-items:center;gap:14px"><span class="demo">와이어프레임 · 데모 데이터</span><span role="group" aria-label="사이트 언어" style="display:inline-flex;border:1px solid #c4c4ce;border-radius:8px;overflow:hidden;font-size:12px;font-weight:700"><span style="padding:4px 10px;background:#1f1f24;color:#fff">KR</span><span style="padding:4px 10px;background:#fff;color:#45454f">EN</span></span><button type="button" data-theme-btn aria-label="화면 모드 바꾸기 (지금: 라이트)" style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid #c4c4ce;border-radius:8px;background:#fff;color:#1f1f24;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>라이트 ▾</button><span>관리자 계정 ▾</span></div>
+</header>
+<nav aria-label="페이지 경로" style="height:40px;flex:none;display:flex;align-items:center;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid #e4e4ea;font-size:13px;overflow:hidden"><a href="Main.dc.html" style="color:#45454f;padding:2px 6px;border-radius:6px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis">관리자 홈</a><span aria-hidden="true" style="color:#8a8a95">/</span><a href="D4-Connect.dc.html" style="color:#45454f;padding:2px 6px;border-radius:6px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis">연결 및 권한</a><span aria-hidden="true" style="color:#8a8a95">/</span><span aria-current="page" style="font-weight:700;color:#1f1f24;padding:2px 6px;white-space:nowrap">계정 연결</span></nav>
+<div style="flex:1;display:flex;min-height:0">
+<nav class="nav" style="width:220px;flex:none;background:#fff;border-right:1px solid #d4d4dc;padding:16px 12px;display:flex;flex-direction:column;gap:4px">
+<a href="Main.dc.html">관리자 홈</a>
+<a href="D6-Queue.dc.html">업무·실행 대기열</a>
+<a href="T1-TeamBoard.dc.html#office/hq/calendar">캘린더</a>
+<a href="D7-Approval.dc.html">승인함 <span class="chip s-appr">2</span></a>
+<a href="D4-Connect.dc.html" class="on">연결 및 권한</a>
+<span class="x muted">활동 기록</span>
+</nav>
+<main style="flex:1;min-width:0;padding:22px 32px;display:flex;flex-direction:column;gap:12px">
+<div><div class="lbl" style="color:#1f2433;font-weight:700">04 / 연결 및 권한 · 계정 연결</div><h1 style="margin:2px 0 0;font-size:24px">연결 및 권한</h1></div>
+<div style="display:flex;border-bottom:1px solid #d4d4dc"><span class="tab on">계정 연결</span><a class="tab" href="D5-Perms.dc.html"><span class="mk" style="margin-right:6px">1</span>에이전트 권한</a></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<div style="background:#f5f6f9;border:1px solid #c9cfdb;border-radius:8px;padding:8px 12px;font-size:13px"><b>계정 연결</b> = 자료에 접근하는 통로 (회사 계정 ↔ 이 앱)</div>
+<div style="background:#f5f6f9;border:1px solid #c9cfdb;border-radius:8px;padding:8px 12px;font-size:13px"><b>에이전트 권한</b> = 그 통로를 누가 어떻게 쓸지. 연결해도 권한은 자동으로 생기지 않아요.</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
+<div class="card" style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">Notion</b><span class="chip s-ok">연결됨</span></div>
+<div class="kv"><span>워크스페이스</span><span>REMAX YC</span><span>범위 단위</span><span>페이지 · 데이터베이스</span><span>연결된 범위</span><span>'영상 브리프' 페이지, '쇼츠 업무' DB</span></div>
+<div style="border-top:1px dashed #d4d4dc;padding-top:6px" class="kv"><span>앱 안 제한</span><span>위 2개만 허용</span><span>서비스 권한</span><span>Notion이 준 권한: 선택한 페이지 읽기·편집</span></div>
+<div style="display:flex;gap:6px;margin-top:auto"><span class="btn s"><span class="mk">2</span>재연결</span><span class="btn s"><span class="mk">3</span>연결 해제</span></div>
+</div>
+<div class="card" style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">Gmail</b><span class="chip s-wait">미연결</span></div>
+<div class="kv"><span>계정</span><span>—</span><span>범위 단위</span><span>사서함 · 라벨</span><span>연결된 범위</span><span>없음</span></div>
+<div style="border-top:1px dashed #d4d4dc;padding-top:6px;font-size:12px;color:#45454f">같은 Google 계정을 골라도 Gmail과 Drive는 연결 상태·권한을 따로 관리해요.</div>
+<div style="display:flex;gap:6px;margin-top:auto"><span class="btn s p"><span class="mk" style="background:#fff;color:#c2410c">2</span>연결</span></div>
+</div>
+<div class="card" style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">Google Drive</b><span class="chip s-ok">연결됨</span></div>
+<div class="kv"><span>계정</span><span>회사 Google 계정</span><span>범위 단위</span><span>공유 드라이브 · 폴더</span><span>연결된 범위</span><span>'마케팅' › '편집 초안', '원본 촬영본'</span></div>
+<div style="border-top:1px dashed #d4d4dc;padding-top:6px" class="kv"><span>앱 안 제한</span><span>위 2개 폴더만</span><span>서비스 권한</span><span>Google이 준 권한: Drive 파일 읽기·쓰기</span></div>
+<div style="display:flex;gap:6px;margin-top:auto"><span class="btn s"><span class="mk">2</span>재연결</span><span class="btn s">연결 해제</span></div>
+</div>
+<div class="card" style="display:flex;flex-direction:column;gap:8px;border-color:#efc78a">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">Dropbox</b><span class="chip s-appr">관리자 승인 필요</span></div>
+<div class="kv"><span>계정</span><span>회사 Dropbox</span><span>범위 단위</span><span>공유 폴더 · 폴더</span><span>요청한 범위</span><span>'YC 영상제작' › '2026 유투브'</span></div>
+<div style="border-top:1px dashed #d4d4dc;padding-top:6px;font-size:12px;color:#45454f">회사 Dropbox 관리자가 앱 연결을 승인해야 사용할 수 있어요.</div>
+<div style="display:flex;gap:6px;margin-top:auto"><span class="btn s">승인 요청 다시 보내기</span></div>
+</div>
+</div>
+<div style="display:flex;gap:10px;align-items:center;font-size:12px;color:#45454f;flex-wrap:wrap"><b style="color:#1f1f24">연결 상태</b><span class="chip s-wait">미연결</span>아직 연결 안 함<span class="chip s-ok">연결됨</span>사용 가능<span class="chip s-block">만료</span>다시 로그인 필요 · 이 서비스의 권한 토글은 비활성<span class="chip s-appr">관리자 승인 필요</span>회사 관리자가 승인해야 사용</div>
+<div class="card" style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:center"><b>연결 흐름 <span class="lbl">(② 연결 · 재연결을 누르면 열림 · 예: Google Drive)</span></b><span class="lbl">5단계</span></div>
+<div style="display:flex;gap:8px;align-items:stretch">
+<div class="step"><div class="lbl">1</div>서비스 선택<div class="lbl">Google Drive</div></div>
+<div class="step"><div class="lbl">2</div>계정·워크스페이스 선택<div class="lbl">회사 Google 계정</div></div>
+<div class="step on"><div class="lbl">3 · 현재</div><b>허용할 자료 범위 선택</b><div class="lbl">공유 드라이브·폴더 단위</div></div>
+<div class="step"><div class="lbl">4</div>요청 권한 확인<div class="lbl">서비스에 요청할 권한</div></div>
+<div class="step"><div class="lbl">5</div>완료<div class="lbl">에이전트 권한은 별도</div></div>
+</div>
+<div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px">
+<div style="border:1px solid #d4d4dc;border-radius:8px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:4px">
+<b>3단계 · 허용할 폴더</b>
+<label><input type="checkbox" checked> 마케팅 › 편집 초안</label>
+<label><input type="checkbox" checked> 마케팅 › 원본 촬영본 (읽기 전용 권장)</label>
+<label><input type="checkbox"> 마케팅 › 계약서 <span class="lbl">— 회사 정책상 선택 불가</span></label>
+<label><input type="checkbox"> 개인 내 드라이브 <span class="lbl">— 회사 정책상 선택 불가</span></label>
+</div>
+<div style="border:1px solid #d4d4dc;border-radius:8px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:6px">
+<b>두 가지를 구분해서 표시</b>
+<div><span class="chip s-wait">앱 안 제한</span> 이 앱이 쓸 수 있게 고른 폴더 (위 체크)</div>
+<div><span class="chip s-wait">서비스 권한</span> Google 동의 화면에서 실제로 허용되는 계정 권한</div>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:auto"><span class="btn s">이전</span><span class="btn s p">다음 · 권한 확인</span></div>
+</div>
+</div>
+</div>
+<div style="border-top:1px dashed #c4c4ce;padding-top:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 16px;font-size:12px">
+<div style="display:flex;gap:6px;align-items:center"><span class="mk">1</span>에이전트 권한 탭 → 05 권한 표</div>
+<div style="display:flex;gap:6px;align-items:center"><span class="mk">2</span>연결 · 재연결 → 아래 5단계 흐름</div>
+<div style="display:flex;gap:6px;align-items:center"><span class="mk">3</span>연결 해제 → 영향받는 예약 업무 확인창 (05 하단과 같은 형식)</div>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

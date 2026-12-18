@@ -1,0 +1,416 @@
+{
+ "source": "AI-Agent-Office_Art-Kit_v001",
+ "frame": {
+  "w": 56,
+  "h": 60,
+  "pivot": [
+   28,
+   58
+  ]
+ },
+ "rows": [
+  "idle-front",
+  "walk-south",
+  "walk-north",
+  "walk-west",
+  "walk-east",
+  "work-seated-south"
+ ],
+ "frameMs": {
+  "walk-south": 145,
+  "walk-north": 145,
+  "walk-west": 145,
+  "walk-east": 145,
+  "work-seated-south": 260
+ },
+ "agents": [
+  {
+   "id": "agent-001",
+   "outfit": "navy-blazer",
+   "sheet": "agents/agent-001.png"
+  },
+  {
+   "id": "agent-002",
+   "outfit": "cream-suit",
+   "sheet": "agents/agent-002.png"
+  },
+  {
+   "id": "agent-003",
+   "outfit": "olive-waistcoat",
+   "sheet": "agents/agent-003.png"
+  },
+  {
+   "id": "agent-004",
+   "outfit": "burgundy-blazer",
+   "sheet": "agents/agent-004.png"
+  },
+  {
+   "id": "agent-005",
+   "outfit": "camel-trench",
+   "sheet": "agents/agent-005.png"
+  },
+  {
+   "id": "agent-006",
+   "outfit": "charcoal-suit",
+   "sheet": "agents/agent-006.png"
+  },
+  {
+   "id": "agent-007",
+   "outfit": "cobalt-jacket",
+   "sheet": "agents/agent-007.png"
+  },
+  {
+   "id": "agent-008",
+   "outfit": "ivory-cardigan",
+   "sheet": "agents/agent-008.png"
+  },
+  {
+   "id": "agent-009",
+   "outfit": "pinstripe",
+   "sheet": "agents/agent-009.png"
+  },
+  {
+   "id": "agent-010",
+   "outfit": "denim-overalls",
+   "sheet": "agents/agent-010.png"
+  },
+  {
+   "id": "agent-011",
+   "outfit": "lilac-beret",
+   "sheet": "agents/agent-011.png"
+  },
+  {
+   "id": "agent-012",
+   "outfit": "coral-bandana",
+   "sheet": "agents/agent-012.png"
+  },
+  {
+   "id": "agent-013",
+   "outfit": "striped-tee",
+   "sheet": "agents/agent-013.png"
+  },
+  {
+   "id": "agent-014",
+   "outfit": "mustard-smock",
+   "sheet": "agents/agent-014.png"
+  },
+  {
+   "id": "agent-015",
+   "outfit": "teal-jumpsuit",
+   "sheet": "agents/agent-015.png"
+  },
+  {
+   "id": "agent-016",
+   "outfit": "indigo-apron",
+   "sheet": "agents/agent-016.png"
+  },
+  {
+   "id": "agent-017",
+   "outfit": "plum-wrap",
+   "sheet": "agents/agent-017.png"
+  },
+  {
+   "id": "agent-018",
+   "outfit": "orange-bomber",
+   "sheet": "agents/agent-018.png"
+  },
+  {
+   "id": "agent-019",
+   "outfit": "sage-hoodie",
+   "sheet": "agents/agent-019.png"
+  },
+  {
+   "id": "agent-020",
+   "outfit": "varsity-jacket",
+   "sheet": "agents/agent-020.png"
+  },
+  {
+   "id": "agent-021",
+   "outfit": "mustard-sweater",
+   "sheet": "agents/agent-021.png"
+  },
+  {
+   "id": "agent-022",
+   "outfit": "plaid-flannel",
+   "sheet": "agents/agent-022.png"
+  },
+  {
+   "id": "agent-023",
+   "outfit": "denim-jacket",
+   "sheet": "agents/agent-023.png"
+  },
+  {
+   "id": "agent-024",
+   "outfit": "rose-cardigan",
+   "sheet": "agents/agent-024.png"
+  },
+  {
+   "id": "agent-025",
+   "outfit": "navy-polo",
+   "sheet": "agents/agent-025.png"
+  },
+  {
+   "id": "agent-026",
+   "outfit": "mint-pullover",
+   "sheet": "agents/agent-026.png"
+  },
+  {
+   "id": "agent-027",
+   "outfit": "maroon-rugby",
+   "sheet": "agents/agent-027.png"
+  },
+  {
+   "id": "agent-028",
+   "outfit": "black-turtleneck",
+   "sheet": "agents/agent-028.png"
+  },
+  {
+   "id": "agent-029",
+   "outfit": "khaki-utility",
+   "sheet": "agents/agent-029.png"
+  },
+  {
+   "id": "agent-030",
+   "outfit": "lavender-shirt",
+   "sheet": "agents/agent-030.png"
+  },
+  {
+   "id": "agent-031",
+   "outfit": "blue-workshirt",
+   "sheet": "agents/agent-031.png"
+  },
+  {
+   "id": "agent-032",
+   "outfit": "copper-knit",
+   "sheet": "agents/agent-032.png"
+  },
+  {
+   "id": "agent-033",
+   "outfit": "green-vest",
+   "sheet": "agents/agent-033.png"
+  },
+  {
+   "id": "agent-034",
+   "outfit": "sand-overshirt",
+   "sheet": "agents/agent-034.png"
+  },
+  {
+   "id": "agent-035",
+   "outfit": "red-trackjacket",
+   "sheet": "agents/agent-035.png"
+  },
+  {
+   "id": "agent-036",
+   "outfit": "cyan-windbreaker",
+   "sheet": "agents/agent-036.png"
+  }
+ ],
+ "sprites": {
+  "desk-oak": {
+   "file": "sprites/desk-oak.png",
+   "w": 112,
+   "h": 76
+  },
+  "desk-walnut": {
+   "file": "sprites/desk-walnut.png",
+   "w": 112,
+   "h": 77
+  },
+  "desk-corner": {
+   "file": "sprites/desk-corner.png",
+   "w": 138,
+   "h": 103
+  },
+  "table-conference": {
+   "file": "sprites/table-conference.png",
+   "w": 182,
+   "h": 94
+  },
+  "table-coffee": {
+   "file": "sprites/table-coffee.png",
+   "w": 74,
+   "h": 41
+  },
+  "desk-reception": {
+   "file": "sprites/desk-reception.png",
+   "w": 150,
+   "h": 97
+  },
+  "chair-tan": {
+   "file": "sprites/chair-tan.png",
+   "w": 36,
+   "h": 62
+  },
+  "chair-navy": {
+   "file": "sprites/chair-navy.png",
+   "w": 40,
+   "h": 55
+  },
+  "sofa-burgundy": {
+   "file": "sprites/sofa-burgundy.png",
+   "w": 91,
+   "h": 55
+  },
+  "chair-lounge": {
+   "file": "sprites/chair-lounge.png",
+   "w": 56,
+   "h": 57
+  },
+  "laptop-silver-open": {
+   "file": "sprites/laptop-silver-open.png",
+   "w": 36,
+   "h": 34
+  },
+  "laptop-dark-open": {
+   "file": "sprites/laptop-dark-open.png",
+   "w": 36,
+   "h": 32
+  },
+  "laptop-silver-closed": {
+   "file": "sprites/laptop-silver-closed.png",
+   "w": 34,
+   "h": 24
+  },
+  "monitor-single": {
+   "file": "sprites/monitor-single.png",
+   "w": 48,
+   "h": 43
+  },
+  "printer": {
+   "file": "sprites/printer.png",
+   "w": 39,
+   "h": 36
+  },
+  "server-rack": {
+   "file": "sprites/server-rack.png",
+   "w": 45,
+   "h": 51
+  },
+  "plant-floor": {
+   "file": "sprites/plant-floor.png",
+   "w": 40,
+   "h": 57
+  },
+  "plant-desk": {
+   "file": "sprites/plant-desk.png",
+   "w": 18,
+   "h": 28
+  },
+  "bookshelf": {
+   "file": "sprites/bookshelf.png",
+   "w": 92,
+   "h": 72
+  },
+  "cabinet": {
+   "file": "sprites/cabinet.png",
+   "w": 46,
+   "h": 71
+  },
+  "coffee-machine": {
+   "file": "sprites/coffee-machine.png",
+   "w": 32,
+   "h": 44
+  },
+  "water-cooler": {
+   "file": "sprites/water-cooler.png",
+   "w": 32,
+   "h": 62
+  },
+  "whiteboard": {
+   "file": "sprites/whiteboard.png",
+   "w": 84,
+   "h": 68
+  },
+  "pinboard": {
+   "file": "sprites/pinboard.png",
+   "w": 62,
+   "h": 44
+  },
+  "clock": {
+   "file": "sprites/clock.png",
+   "w": 26,
+   "h": 26
+  },
+  "framed-landscape": {
+   "file": "sprites/framed-landscape.png",
+   "w": 54,
+   "h": 33
+  },
+  "mug": {
+   "file": "sprites/mug.png",
+   "w": 14,
+   "h": 14
+  },
+  "desk-lamp": {
+   "file": "sprites/desk-lamp.png",
+   "w": 23,
+   "h": 25
+  },
+  "wastebasket": {
+   "file": "sprites/wastebasket.png",
+   "w": 24,
+   "h": 26
+  }
+ },
+ "tiles": {
+  "yellow": {
+   "file": "tiles/yellow.png",
+   "w": 440,
+   "h": 240,
+   "avg": "#f1bc59"
+  },
+  "lavender": {
+   "file": "tiles/lavender.png",
+   "w": 290,
+   "h": 240,
+   "avg": "#ccb3e9"
+  },
+  "cream": {
+   "file": "tiles/cream.png",
+   "w": 720,
+   "h": 240,
+   "avg": "#f4e5d0"
+  },
+  "pink": {
+   "file": "tiles/pink.png",
+   "w": 470,
+   "h": 205,
+   "avg": "#f09ea9"
+  },
+  "purple": {
+   "file": "tiles/purple.png",
+   "w": 470,
+   "h": 205,
+   "avg": "#a490d6"
+  },
+  "blue": {
+   "file": "tiles/blue.png",
+   "w": 470,
+   "h": 222,
+   "avg": "#86aed8"
+  },
+  "green": {
+   "file": "tiles/green.png",
+   "w": 510,
+   "h": 222,
+   "avg": "#98c1ae"
+  },
+  "orange": {
+   "file": "tiles/orange.png",
+   "w": 470,
+   "h": 222,
+   "avg": "#de9f66"
+  },
+  "hall": {
+   "file": "tiles/hall.png",
+   "w": 240,
+   "h": 240,
+   "repeat": true,
+   "avg": "#f7e2c2"
+  }
+ },
+ "mapSize": [
+  1672,
+  941
+ ]
+}

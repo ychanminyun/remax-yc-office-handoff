@@ -1,0 +1,57 @@
+.om-controls { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; }
+.om-controls label { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.om-controls .btn-s[aria-pressed=true] { background:var(--accent-soft); border-color:var(--line-strong); }
+.om-wrap { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.om-entry { display:grid; gap:8px; min-width:0; padding:14px; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface-2); overflow-wrap:anywhere; }
+.om-entry h3 { margin:0; font-size:15px; }
+.om-entry pre { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:10px; }
+.om-times { display:flex; flex-wrap:wrap; gap:6px 24px; margin:0; }
+.om-times dt { font-size:12px; color:var(--muted); }
+.om-times dd { margin:0; }
+.om-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:12px; }
+.om-form { display:flex; flex-wrap:wrap; align-items:end; gap:10px; }
+.om-form label { display:grid; gap:4px; min-width:0; }
+.om-form :is(input,select) { max-width:100%; }
+.om-event-list { margin:0; padding:0; list-style:none; }
+.om-order-error { margin:0; padding:8px 12px; color:#80152e; background:#ffe6eb; }
+
+.yc-permission-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+  table-layout: fixed;
+}
+
+.yc-permission-table :is(th, td) {
+  border-bottom: 1px solid var(--line);
+  padding: 11px 10px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.yc-permission-table thead th {
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.yc-permission-table :is(th, td):last-child {
+  width: max(36%, min(8rem, 48%));
+}
+
+.yc-permission-table th small {
+  display: block;
+  margin-top: 4px;
+}
+
+.yc-permission-table td label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.yc-permission-table td select {
+  max-width: 100%;
+  width: min(100%, 11rem);
+}

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'self'">
+<meta charset="utf-8">
+<title>모바일 에이전트 권한</title>
+<link rel="stylesheet" href="./typography.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#1f2433;text-decoration:none}a:hover{color:#000000}
+.r{font-family:'Noto Sans KR',system-ui,sans-serif;color:#1f1f24;background:#f6f6f8;font-size:14px;line-height:1.45}
+.chip{display:inline-block;padding:0 8px;border-radius:99px;font-size:12px;font-weight:500;border:1px solid;white-space:nowrap}
+.s-ok{background:#e3f4ef;color:#0f5e4a;border-color:#9fd6c4}
+.s-wait{background:#f1f1f4;color:#45454f;border-color:#c9c9d2}
+.s-appr{background:#fdf0de;color:#7a4a06;border-color:#efc78a}
+.mk{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#c2410c;color:#fff;font-size:12px;font-weight:700;flex:none}
+.lbl{font-size:12px;color:#5f5f6b}
+.demo{font-size:12px;font-weight:700;color:#7a4a06;background:#fdf0de;border:1px dashed #c98a2e;border-radius:4px;padding:0 5px}
+.c{background:#fff;border:1px solid #d4d4dc;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.tr{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.tg{display:inline-flex;align-items:center;justify-content:center;width:56px;height:28px;border-radius:99px;border:1px solid #c4c4ce;font-size:12px;font-weight:700;background:#fff;color:#45454f}
+.tg.on{background:#1f2433;color:#fff;border-color:#1f2433}
+.tg.dis{background:#ececf0;color:#5f5f6b;border-style:dashed}
+</style>
+<style data-yc-brand="">:root {
+  --yc-logo-light: url('../brand/yc-full-02.png');
+  --yc-logo-dark: url('../brand/yc-full-12.png');
+  --yc-red: #ff1200; --yc-blue: #0043ff; --yc-wine: #660000;
+  --yc-night: #000e35; --yc-paper: #f7f5ee; --yc-black: #000000;
+}
+html { background:var(--yc-paper); }
+/* Brand the navigation and dashboard without processing artwork or text pixels. */
+body :is(.ws-brand,.yc-logo,.brand-chip) .yc-wordmark,.r .yc-wordmark {
+  display:inline-block;width:142px;height:34px;
+  background:transparent var(--yc-logo-image,var(--yc-logo-light)) center / contain no-repeat;
+  border:0;box-shadow:none;border-radius:0;
+  vertical-align:middle;flex:none;
+}
+.yc-brand,.yc-loading,.ws[data-theme="dark"] .ws-brand,html[data-office-theme="dark"] .brand-chip,.r .yc-logo-on-dark {--yc-logo-image:var(--yc-logo-dark);}
+body .ws-side .ws-brand {align-items:flex-start;flex-direction:column;gap:2px;}
+body .ws-nav a.active,.r .nav a.on {background:var(--yc-paper);color:var(--yc-wine);box-shadow:inset 3px 0 var(--yc-red);}
+body .ws[data-theme="dark"] .ws-nav a.active {background:var(--yc-night);color:var(--yc-paper);}
+body :is(.od-bar,.yc-brand) {background:var(--yc-night);color:var(--yc-paper);}
+body .od {--od-ink:var(--yc-night);--od-paper:var(--yc-paper);}
+body .od-actions a,body .od-actions button {border-radius:0;}
+body .od-metrics button[aria-expanded="true"] {background:var(--yc-night);color:var(--yc-paper);}
+body .od-body {background:var(--yc-paper);}
+body .yc-auth {--yc-red:var(--yc-wine);--yc-navy:var(--yc-night);}
+body .od-list input[type=checkbox] {accent-color:var(--yc-wine);}
+body :is(.fp-scale[data-floor-zoomed],.fp-scale[data-floor-zoomed] .fp-hit,.fp-scale[data-floor-zoomed] .oa.pick) {cursor:grab;user-select:none;}
+body .fp-scale[data-floor-panning],body .fp-scale[data-floor-panning] * {cursor:grabbing !important;}
+@media(max-width:760px){body .ws .ws-brand{display:none;}}
+
+.ofc-dashboard > a.btn {display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:32px;padding:4px 12px;line-height:1.25;text-align:center;}
+body .wc .wc-tabs button.on, body .pc .pc-tabs button.on {background:#f7f5ee;color:#660000;box-shadow:inset 3px 0 0 #ff1200;}
+body .wc, body .pc .pc-body {background:#f2ead8;}
+body .wc .wc-msg:not(.me), body .pc .pc-msg:not(.me) {background:#f8efdd;}
+body .wc .wc-send textarea, body .wc textarea:is([aria-label="1:1 대화"],[aria-label="팀 메시지"]), body .pc .pc-send textarea {background:#fff;color:#30202c;}
+.team-settings-form {display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+.team-settings-form label,.team-login label {display:grid;gap:5px;font-size:14px;font-weight:700;}
+.team-settings-form select,.team-settings-form input {max-width:100%;}
+.team-credentials {padding:0;list-style:none;}
+.team-credentials li {display:flex;align-items:center;justify-content:space-between;padding:6px 0;}
+.team-login {display:grid;gap:12px;margin-top:12px;}
+.team-login input,.team-login select {min-height:40px;border:1px solid currentColor;background:#fff;color:#000e35;padding:6px 12px;}
+</style>
+</helmet>
+<div class="r" style="position:relative;width:390px;height:844px;display:flex;flex-direction:column;overflow:hidden;outline:10px solid #0f2557;outline-offset:-10px">
+<header style="height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#fff;border-bottom:1px solid #d4d4dc">
+<a href="M1-Home.dc.html" aria-label="YC Office 홈으로" style="display:flex;align-items:center;gap:8px;color:#1f1f24"><span class="yc-wordmark" role="img" aria-label="REMAX YC Realty"></span></a><span role="group" aria-label="사이트 언어" style="display:inline-flex;border:1px solid #c4c4ce;border-radius:6px;overflow:hidden;font-size:12px;font-weight:700"><span style="padding:2px 7px;background:#1f1f24;color:#fff">KR</span><span style="padding:2px 7px;background:#fff;color:#45454f">EN</span></span><button type="button" data-theme-btn aria-label="화면 모드 바꾸기 (지금: 라이트)" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;padding:0;border:1px solid #c4c4ce;border-radius:6px;background:#fff;color:#1f1f24;cursor:pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</header>
+<nav aria-label="페이지 경로" style="height:34px;flex:none;display:flex;align-items:center;gap:4px;padding:0 16px;background:#fff;border-bottom:1px solid #e4e4ea;font-size:12px;overflow:hidden"><a href="M1-Home.dc.html" style="color:#45454f;padding:2px 6px;border-radius:6px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis"><span class="mk" style="margin-right:4px">1</span>홈</a><span aria-hidden="true" style="color:#8a8a95">/</span><a href="M2-Detail.dc.html" style="color:#45454f;padding:2px 6px;border-radius:6px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis">이지현 사무실 AI</a><span aria-hidden="true" style="color:#8a8a95">/</span><span aria-current="page" style="font-weight:700;color:#1f1f24;padding:2px 6px;white-space:nowrap">권한</span></nav>
+<div style="padding:12px 16px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0">
+<div><div class="lbl" style="color:#1f2433;font-weight:700">모바일 · 권한 (표 대신 서비스별 카드)</div><h1 style="margin:0;font-size:20px">이지현 사무실 AI 권한</h1><div class="lbl">읽기 = 열람·검색 · 쓰기 = 범위 안 생성·수정 · 읽기 OFF면 쓰기도 OFF</div></div>
+<div class="c">
+<div class="tr"><b>Notion</b><span class="chip s-ok">적용됨</span></div>
+<div class="lbl">'영상 브리프' 페이지</div>
+<div class="tr"><span>읽기</span><span class="tg on">ON</span></div>
+<div class="tr"><span>쓰기</span><span class="tg">OFF</span></div>
+</div>
+<div class="c" style="border:2px solid #1f2433;background:#f5f6f9">
+<div class="tr"><b>Google Drive</b><span class="chip s-appr">저장 전 확인</span></div>
+<div class="lbl">'마케팅 › 편집 초안' 폴더</div>
+<div class="tr"><span>읽기</span><span class="tg on">ON</span></div>
+<div class="tr"><span style="display:flex;gap:4px;align-items:center"><span class="mk">2</span>쓰기 (OFF → ON)</span><span class="tg on">ON</span></div>
+<div class="lbl" style="color:#1f2433">켜면: 폴더 안 생성·수정만. 삭제·덮어쓰기·외부 공유 제외. 영향: B-roll 정리 저장 가능해짐</div>
+</div>
+<div class="c">
+<div class="tr"><b>Gmail</b><span class="chip s-wait">미연결</span></div>
+<div class="tr"><span>읽기 · 쓰기</span><span style="display:flex;gap:4px"><span class="tg dis">OFF</span><span class="tg dis">OFF</span></span></div>
+<div class="lbl">먼저 계정 연결 필요 · 발송은 별도 권한 + 실행 전 승인</div>
+</div>
+<div class="c">
+<div class="tr"><b>Dropbox</b><span class="chip s-appr">관리자 승인 필요</span></div>
+<div class="tr"><span>읽기 · 쓰기</span><span style="display:flex;gap:4px"><span class="tg dis">OFF</span><span class="tg dis">OFF</span></span></div>
+</div>
+<div style="margin-top:auto;background:#fff;border:1px solid #d4d4dc;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px">
+<span class="lbl">변경 1건 · 저장하면 활동 기록에 남아요</span>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><span style="display:flex;align-items:center;justify-content:center;height:44px;border:1px solid #c4c4ce;border-radius:8px;background:#fff;font-weight:700">취소</span><span style="display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border-radius:8px;background:#1f2433;color:#fff;font-weight:700"><span class="mk" style="background:#fff;color:#c2410c">3</span>확인 후 저장</span></div>
+</div>
+<div style="font-size:12px;display:flex;flex-direction:column;gap:2px">
+<span style="display:flex;gap:6px;align-items:center"><span class="mk">1</span>경로 → 앞 화면 <span class="mk">2</span>쓰기 ON → 범위 안내 펼침 <span class="mk">3</span>저장 → 확인창</span>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

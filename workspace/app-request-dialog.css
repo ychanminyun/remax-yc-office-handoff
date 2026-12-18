@@ -1,0 +1,14 @@
+dialog.yc-app-dialog{margin:auto;position:fixed;inset:0;border:1px solid #e8e0da;border-radius:18px;padding:24px;width:min(440px,92vw);max-height:88dvh;overflow:auto;background:#fff;color:#29252e;box-shadow:0 16px 70px #241e2929;line-height:1.5;text-align:left}
+.yc-app-dialog::backdrop{background:#251f2d66}
+.yc-app-dialog h2{font-size:21px;font-weight:750;margin:4px 0 10px}
+.yc-app-dialog p,.yc-app-dialog small,.yc-app-row span{display:block;color:#655e6d;font-size:14px}
+.yc-app-dialog p{margin:12px 0}
+.yc-app-row,.yc-app-dialog footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.yc-app-row{border-top:1px solid #ede6e2;padding:13px 0}
+.yc-app-row span[data-state=ready]{color:#17764b}
+.yc-app-row span[data-state=missing]{color:#a54714}
+.yc-app-dialog footer{justify-content:flex-end;margin-top:18px}
+.yc-app-dialog button,.yc-app-row a{padding:10px 14px;font-size:14px;font-weight:700;border-radius:10px;background:#302a37;color:white;text-decoration:none;cursor:pointer}
+.yc-app-dialog button:first-child{background:#f5f1ee;color:#302a37}
+.pc-msg .app-check{display:block;margin-top:8px;white-space:normal}
+.app-check-note{display:block;padding:7px 12px;background:#f6f4f2;color:#45404b;font-size:13px}

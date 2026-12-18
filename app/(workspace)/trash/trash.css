@@ -1,0 +1,9 @@
+.trash-policy { margin: 0; }
+.trash-filters { flex-wrap: wrap; }
+.trash-filters button[aria-pressed="true"] { color: var(--text); border-color: var(--line-strong); background: var(--surface-2); }
+.trash-item { padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); }
+.trash-item-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 10px 16px; }
+.trash-item h3 { margin: 6px 0; overflow-wrap: anywhere; }
+.trash-item p { margin: 0; }
+.trash-detail { padding: 12px; margin: 10px 0 0; background: var(--surface-2); border-radius: 8px; max-height: 360px; overflow: auto; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.trash-confirm { flex-wrap: wrap; margin-top: 12px; }

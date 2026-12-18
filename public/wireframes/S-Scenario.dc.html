@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'self'">
+<meta charset="utf-8">
+<title>대표 시나리오 B-roll 정리</title>
+<link rel="stylesheet" href="./typography.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#1f1f24;text-decoration:none}a:hover{color:#1f2433}
+.r{font-family:'Noto Sans KR',system-ui,sans-serif;color:#1f1f24;background:#f6f6f8;font-size:14px;line-height:1.5}
+.chip{display:inline-block;padding:1px 10px;border-radius:99px;font-size:12px;font-weight:500;border:1px solid;white-space:nowrap}
+.s-run{background:#eef0f5;color:#1f2433;border-color:#c9cfdb}
+.s-rev{background:#e3f4ef;color:#0f5e4a;border-color:#9fd6c4}
+.s-appr{background:#fdf0de;color:#7a4a06;border-color:#efc78a}
+.s-block{background:#fdeaea;color:#8f1f1f;border-color:#eeaaaa}
+.s-wait{background:#f1f1f4;color:#45454f;border-color:#c9c9d2}
+.lbl{font-size:12px;color:#5f5f6b}
+.muted{color:#5f5f6b}
+.demo{font-size:12px;font-weight:700;color:#7a4a06;background:#fdf0de;border:1px dashed #c98a2e;border-radius:4px;padding:0 6px}
+.st{width:190px;flex:none;background:#fff;border:1px solid #c4c4ce;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;min-height:200px}
+.st:hover{border-color:#1f2433}
+.n{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#1f1f24;color:#fff;font-size:13px;font-weight:700}
+.ar{flex:none;width:28px;display:flex;align-items:center;justify-content:center;color:#5f5f6b;font-size:20px}
+.go{font-size:12px;color:#1f2433;margin-top:auto}
+</style>
+<style data-yc-brand="">:root {
+  --yc-logo-light: url('../brand/yc-full-02.png');
+  --yc-logo-dark: url('../brand/yc-full-12.png');
+  --yc-red: #ff1200; --yc-blue: #0043ff; --yc-wine: #660000;
+  --yc-night: #000e35; --yc-paper: #f7f5ee; --yc-black: #000000;
+}
+html { background:var(--yc-paper); }
+/* Brand the navigation and dashboard without processing artwork or text pixels. */
+body :is(.ws-brand,.yc-logo,.brand-chip) .yc-wordmark,.r .yc-wordmark {
+  display:inline-block;width:142px;height:34px;
+  background:transparent var(--yc-logo-image,var(--yc-logo-light)) center / contain no-repeat;
+  border:0;box-shadow:none;border-radius:0;
+  vertical-align:middle;flex:none;
+}
+.yc-brand,.yc-loading,.ws[data-theme="dark"] .ws-brand,html[data-office-theme="dark"] .brand-chip,.r .yc-logo-on-dark {--yc-logo-image:var(--yc-logo-dark);}
+body .ws-side .ws-brand {align-items:flex-start;flex-direction:column;gap:2px;}
+body .ws-nav a.active,.r .nav a.on {background:var(--yc-paper);color:var(--yc-wine);box-shadow:inset 3px 0 var(--yc-red);}
+body .ws[data-theme="dark"] .ws-nav a.active {background:var(--yc-night);color:var(--yc-paper);}
+body :is(.od-bar,.yc-brand) {background:var(--yc-night);color:var(--yc-paper);}
+body .od {--od-ink:var(--yc-night);--od-paper:var(--yc-paper);}
+body .od-actions a,body .od-actions button {border-radius:0;}
+body .od-metrics button[aria-expanded="true"] {background:var(--yc-night);color:var(--yc-paper);}
+body .od-body {background:var(--yc-paper);}
+body .yc-auth {--yc-red:var(--yc-wine);--yc-navy:var(--yc-night);}
+body .od-list input[type=checkbox] {accent-color:var(--yc-wine);}
+body :is(.fp-scale[data-floor-zoomed],.fp-scale[data-floor-zoomed] .fp-hit,.fp-scale[data-floor-zoomed] .oa.pick) {cursor:grab;user-select:none;}
+body .fp-scale[data-floor-panning],body .fp-scale[data-floor-panning] * {cursor:grabbing !important;}
+@media(max-width:760px){body .ws .ws-brand{display:none;}}
+
+.ofc-dashboard > a.btn {display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:32px;padding:4px 12px;line-height:1.25;text-align:center;}
+body .wc .wc-tabs button.on, body .pc .pc-tabs button.on {background:#f7f5ee;color:#660000;box-shadow:inset 3px 0 0 #ff1200;}
+body .wc, body .pc .pc-body {background:#f2ead8;}
+body .wc .wc-msg:not(.me), body .pc .pc-msg:not(.me) {background:#f8efdd;}
+body .wc .wc-send textarea, body .wc textarea:is([aria-label="1:1 대화"],[aria-label="팀 메시지"]), body .pc .pc-send textarea {background:#fff;color:#30202c;}
+.team-settings-form {display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+.team-settings-form label,.team-login label {display:grid;gap:5px;font-size:14px;font-weight:700;}
+.team-settings-form select,.team-settings-form input {max-width:100%;}
+.team-credentials {padding:0;list-style:none;}
+.team-credentials li {display:flex;align-items:center;justify-content:space-between;padding:6px 0;}
+.team-login {display:grid;gap:12px;margin-top:12px;}
+.team-login input,.team-login select {min-height:40px;border:1px solid currentColor;background:#fff;color:#000e35;padding:6px 12px;}
+</style>
+</helmet>
+<div class="r" style="position:relative;width:1440px;height:1080px;padding:48px 56px;display:flex;flex-direction:column;gap:22px;overflow:hidden;outline:16px solid #0f2557;outline-offset:-16px">
+<div data-tier="admin" aria-label="볼 수 있는 역할" style="position:absolute;left:28px;bottom:0;height:16px;line-height:16px;z-index:5;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:0;background:#0f2557;color:#fff;font-size:12px;font-weight:700;font-family:'Noto Sans KR',system-ui,sans-serif">Admin 전용</div>
+<div><div class="lbl" style="color:#1f2433;font-weight:700">대표 시나리오 · 실제 동작을 확인할 흐름 1개</div>
+<h1 style="margin:4px 0 0;font-size:30px">분양 프로젝트 쇼츠용 B-roll 정리</h1>
+<div class="muted">대표 요청 → 실장 배정 → 이지현 사무실 AI가 Notion 브리프를 읽고 Drive 초안 폴더에 저장 → 검수 AI 확인 → 대표가 해당 버전 승인 또는 반려</div></div>
+<b style="font-size:16px">정상 흐름 (Drive 쓰기 ON)</b>
+<div style="display:flex;align-items:stretch">
+<a class="st" href="D6-Queue.dc.html"><span class="n">1</span><b>대표 · 관리자</b><div style="font-size:13px">'새 업무 요청' 제출</div><div class="lbl">제목 · 목표 · 마감 · 원본 링크 · 저장 위치 · 승인자</div><span class="go">06 요청 폼 ›</span></a>
+<span class="ar" aria-hidden="true">→</span>
+<a class="st" href="D2-Chief.dc.html" style="border:2px solid #1f2433;background:#f5f6f9"><span class="n">2</span><b>AI 총괄 실장</b><div style="font-size:13px">이지현 사무실 AI에 배정</div><div class="lbl">추천 이유 표시 · 대표가 배정 변경·보류 가능</div><span class="go">02 실장 상세 ›</span></a>
+<span class="ar" aria-hidden="true">→</span>
+<a class="st" href="D3-Agent.dc.html"><span class="n">3</span><b>이지현 사무실 AI</b><div style="font-size:13px">Notion '영상 브리프' 읽기</div><span class="chip s-run" style="align-self:flex-start">진행</span><div class="lbl">권한: Notion 읽기 ON</div><span class="go">03 상세 ›</span></a>
+<span class="ar" aria-hidden="true">→</span>
+<a class="st" href="D5-Perms.dc.html" style="border:2px solid #c43c3c"><span class="n">4</span><b>Drive 저장</b><div style="font-size:13px">'편집 초안' 폴더에 B-roll 목록 저장</div><div class="lbl">필요 권한: Drive 쓰기 ON</div><span class="chip s-block" style="align-self:flex-start">쓰기 OFF면 아래 분기</span><span class="go">05 권한 ›</span></a>
+<span class="ar" aria-hidden="true">→</span>
+<a class="st" href="D7-Approval.dc.html"><span class="n">5</span><b>검수 AI</b><div style="font-size:13px">내용 · 규정 · 품질 확인</div><span class="chip s-rev" style="align-self:flex-start">검수 중 → 통과</span><div class="lbl">Drive 읽기 ON (쓰기 OFF)</div><span class="go">07 검수 의견 ›</span></a>
+<span class="ar" aria-hidden="true">→</span>
+<a class="st" href="D7-Approval.dc.html"><span class="n">6</span><b>대표 · 관리자</b><div style="font-size:13px">v2 승인 또는 수정 요청</div><span class="chip s-appr" style="align-self:flex-start">승인 대기</span><div class="lbl">승인해도 외부 게시·발송은 시작 안 됨</div><span class="go">07 승인함 ›</span></a>
+</div>
+<div style="display:flex;gap:24px;align-items:flex-start">
+<div style="width:670px;flex:none;margin-left:654px;display:flex;flex-direction:column;gap:10px">
+<div class="lbl" style="font-size:13px">↓ 4단계에서 Drive '편집 초안' 쓰기가 OFF인 경우</div>
+<div style="display:flex;align-items:stretch;gap:0">
+<a class="st" href="D3-Agent.dc.html" style="width:200px;border:2px solid #c43c3c;background:#fffafa;min-height:180px"><b style="color:#8f1f1f">저장 불가</b><span class="chip s-block" style="align-self:flex-start">막힘</span><div style="font-size:13px">결과물은 만들었지만 저장 위치에 쓸 권한 없음</div><div class="lbl">홈 카드 · 실장 · 대기열에 같은 이유 표시</div></a>
+<span class="ar" aria-hidden="true">→</span>
+<a class="st" href="D5-Perms.dc.html" style="width:200px;min-height:180px"><b>대표가 해결</b><div style="font-size:13px">'권한 설정 열기' → Drive 쓰기 ON</div><div class="lbl">저장 확인창에서 범위 · 영향받는 예약 업무 확인 후 저장</div></a>
+<span class="ar" aria-hidden="true">→</span>
+<div class="st" style="width:190px;min-height:180px;border-style:dashed"><b>4단계로 복귀</b><div style="font-size:13px">다음 근무 시간에 저장 재시도</div><div class="lbl">활동 기록: 누가 · 언제 · 어느 범위를 바꿨는지</div></div>
+</div>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:auto">
+<div style="background:#fff;border:1px solid #d4d4dc;border-radius:10px;padding:12px 14px;font-size:13px"><b>반려(수정 요청)하면</b><div class="muted">수정 요청이 이지현 사무실 AI로 돌아가고, 새 버전(v3)이 나오면 다시 검수 → 승인. 이전 승인은 이어지지 않음.</div></div>
+<div style="background:#fff;border:1px solid #d4d4dc;border-radius:10px;padding:12px 14px;font-size:13px"><b>이 시나리오에 쓰는 권한</b><div class="muted">이지현 사무실 AI: Notion 브리프 읽기 · Drive 편집 초안 읽기/쓰기. Gmail · Dropbox는 OFF/OFF.</div></div>
+<div style="background:#fff;border:1px solid #d4d4dc;border-radius:10px;padding:12px 14px;font-size:13px"><b>이번 범위 밖</b><div class="muted">실제 코드 · OAuth · 계정 연결 · 메일 발송 · 파일 수정 없음. 화면과 클릭 흐름만.</div></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

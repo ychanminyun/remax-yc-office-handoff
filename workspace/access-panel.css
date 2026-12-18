@@ -1,0 +1,13 @@
+.yc-access{margin:12px 0;padding:16px;border:1px solid color-mix(in srgb,currentColor 19%,transparent);border-radius:12px;font-size:14px;line-height:1.5;min-width:0;text-align:left}
+.yc-access h3{font-size:16px;margin:0}
+.yc-access p,.yc-access small{display:block;font-size:13px;opacity:.84;margin:3px 0 8px}
+.yc-access label{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:11px 6px;border-top:1px solid color-mix(in srgb,currentColor 12%,transparent);cursor:pointer}
+.yc-access label span{flex:1 1 180px}
+.yc-access label:has(:checked){background:rgba(38,158,107,.09)}
+.yc-access label input[type=checkbox]{width:18px;height:18px;accent-color:#138050;flex:none;margin:0}
+.yc-access label b{margin-left:auto;font-size:13px;white-space:nowrap}
+.yc-access label small{margin:0}
+.yc-access summary{cursor:pointer;padding:10px 0;font-weight:600}
+.yc-access>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.yc-access>div small{margin:0}
+.yc-access button:disabled{opacity:.48}

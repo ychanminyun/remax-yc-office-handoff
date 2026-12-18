@@ -1,5 +1,35 @@
 # YC Office 인수인계
 
-[관리자용 전체 소스 ZIP](https://github.com/ychanminyun/remax-yc-office-handoff/releases/download/v1.0.0/YC-Office-Handoff.zip)
+YC Office는 세 사무실의 직원, 부서, 업무, 결재와 콘텐츠 일정을 관리하는 운영 포털입니다. 새 관리자는 이 폴더를 Codex 또는 Claude Code로 열어 로컬에서 실행한 뒤, 본인 소유의 ChatGPT Sites 또는 Cloudflare 계정에 독립 사이트로 배포할 수 있습니다.
 
-압축을 풀고 MIGRATION-PROMPT.ko.md를 Codex 또는 Claude Code에 전달하세요. 직원 설정 백업은 관리자에게만 별도로 전달하세요.
+## ZIP을 받은 관리자
+
+[Codex·Claude Code에 바로 붙여 넣을 관리자용 이전 프롬프트](MIGRATION-PROMPT.ko.md)
+
+1. ZIP을 풀고 그 폴더를 Codex 또는 Claude Code에서 엽니다. 에이전트에게 “README.md와 AGENTS.md를 읽고 이 폴더에서 YC Office를 먼저 로컬로 실행해. 검증 뒤 내 소유의 새 프로젝트에 배포하고, 개인 설정 백업과 Notion 일정을 복원해 줘”라고 요청하세요.
+2. Node.js 22.13 이상으로 `npm ci` 다음 `npm run dev -- --host 127.0.0.1 --port 8090`을 실행합니다. [로컬 로그인](http://127.0.0.1:8090/login)에서 관리자 사무실을 선택하고 로컬용 비밀번호를 정합니다.
+3. `npx tsc --noEmit`, `node --test tests/*.test.mjs`, `npm run build`를 실행합니다. [와이어프레임](http://127.0.0.1:8090/wireframes/)은 화면 구조를 설명합니다. 기능 검증은 로그인한 실제 화면에서 진행합니다.
+4. [새 사이트 배포와 데이터 이전](docs/deployment.md)을 따라 본인 프로젝트를 배포하고, 비공개 설정 JSON을 복원하고, Notion을 연결합니다.
+5. [Bridge 설치와 검증](docs/bridge.md)에 따라 새 사이트용 설치 파일을 만들고 Mac과 Windows에서 실행을 확인합니다.
+
+## 작업할 코드와 참고 자료
+
+| 경로 | 내용 |
+| --- | --- |
+| `app/` | 로그인, 사무실, 직원 프로필, 팀, 일정, 결재함, 캔버스, 업무 대기열 |
+| `workspace/` | 사무실 화면과 게임형 레이아웃, 직원 프로필과 업무 지시, 출퇴근, 브라우저에서 Bridge 연결 |
+| `worker/` | 사무실 접근, D1 저장, 업무 상태, 캘린더 동기화, 접근 권한과 설정 백업 |
+| `drizzle/`, `db/` | D1 스키마와 마이그레이션 |
+| `public/wireframes/` | 화면과 흐름의 설계 보관본 |
+| `public/office-art/`, `design/` | 런타임에 쓰는 스프라이트·타일·일러스트와 제작 원본 |
+| `bridge/` | 서비스, 설치 및 업데이트 소스, 도구 상태와 두 AI 실행 경로 |
+| `docs/design-rules.md` | 인터페이스 디자인 기준 |
+
+## 사무실 운영 흐름
+
+- `/hq`에서 관리자 사무실과 두 콘텐츠 사무실을 살펴봅니다. `/team`과 `/team/office/*`는 로그인한 팀에서 사용하는 화면입니다. `/office/pages/profile`은 직원 프로필이고, `/connections`에서는 연결과 권한을 확인합니다.
+- 직원 프로필, 직원 채팅 또는 팀 채팅에서 업무가 들어오면 직원 프로필 설정과 연결이 실행 경로를 정합니다. 업무 시작 전에 직원의 매뉴얼과 기억을 전달하고, 설치 상태와 직원 권한을 대조합니다. 초안·검토 결과와 승인 대기 상태는 업무 대기열 및 결재함에 기록됩니다.
+- 사무실 출근·퇴근 상태는 배치 편집과 별도로 관리합니다. 방 배치와 책상은 각 사무실 데이터에 저장됩니다. 일정에는 사무실 일정과 Notion에서 읽어 온 YouTube 일정이 함께 표시됩니다.
+- 사이트 서버와 Bridge는 서로 다른 컴퓨터에서 동작합니다. 직원의 AI 선택은 프로필 설정이며, 실제 계정 연결과 스킬·플러그인은 그 직원이 사용하는 컴퓨터에서 확인합니다.
+
+공개 소스에는 화면과 실행 로직이 들어 있습니다. 원본 사이트에서 관리자가 받은 설정 백업 파일과 Notion 접근 권한은 회사 내부에서 전달해야 합니다.

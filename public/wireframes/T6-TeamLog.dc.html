@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'self'">
+<meta charset="utf-8">
+<title>팀 활동 기록</title>
+<link rel="stylesheet" href="./typography.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#1f2433;text-decoration:none}a:hover{color:#000000}
+.r{font-family:'Noto Sans KR',system-ui,sans-serif;color:#1f1f24;background:#f6f6f8;font-size:14px;line-height:1.5}
+.card{background:#fff;border:1px solid #d4d4dc;border-radius:10px;padding:12px 14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:8px;border:1px solid #c4c4ce;background:#fff;color:#1f1f24;font-weight:500;font-size:14px;font-family:inherit}
+.btn.s{height:36px;padding:0 12px;font-size:13px}
+.btn.p{background:#1f2433;border-color:#1f2433;color:#fff}
+.chip{display:inline-block;padding:1px 10px;border-radius:99px;font-size:12px;font-weight:500;border:1px solid;white-space:nowrap}
+.s-wait{background:#f1f1f4;color:#45454f;border-color:#c9c9d2}
+.s-sched{background:#e8f0fb;color:#1d4f8f;border-color:#a9c4e8}
+.s-run{background:#eef0f5;color:#1f2433;border-color:#c9cfdb}
+.s-rev{background:#e3f4ef;color:#0f5e4a;border-color:#9fd6c4}
+.s-appr{background:#fdf0de;color:#7a4a06;border-color:#efc78a}
+.s-block{background:#fdeaea;color:#8f1f1f;border-color:#eeaaaa}
+.mk{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#c2410c;color:#fff;font-size:12px;font-weight:700;flex:none}
+.muted{color:#5f5f6b}
+.lbl{font-size:12px;color:#5f5f6b}
+.demo{font-size:12px;font-weight:700;color:#7a4a06;background:#fdf0de;border:1px dashed #c98a2e;border-radius:4px;padding:0 6px}
+.nav a,.nav span.x{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:8px;color:#1f1f24}
+.nav a.on{background:#eef0f5;color:#1f2433;font-weight:700}
+.ghost{background:#e9e9ee;border-radius:8px;height:56px}
+.tab{padding:8px 14px;border-bottom:2px solid transparent;color:#45454f}
+.tab.on{border-color:#1f2433;color:#1f2433;font-weight:700}
+.in{height:40px;width:100%;font-family:inherit;font-size:14px;border:1px solid #c4c4ce;border-radius:6px;padding:0 10px;background:#fff;color:#1f1f24}
+.err{font-size:12px;color:#8f1f1f}
+</style>
+<style data-yc-brand="">:root {
+  --yc-logo-light: url('../brand/yc-full-02.png');
+  --yc-logo-dark: url('../brand/yc-full-12.png');
+  --yc-red: #ff1200; --yc-blue: #0043ff; --yc-wine: #660000;
+  --yc-night: #000e35; --yc-paper: #f7f5ee; --yc-black: #000000;
+}
+html { background:var(--yc-paper); }
+/* Brand the navigation and dashboard without processing artwork or text pixels. */
+body :is(.ws-brand,.yc-logo,.brand-chip) .yc-wordmark,.r .yc-wordmark {
+  display:inline-block;width:142px;height:34px;
+  background:transparent var(--yc-logo-image,var(--yc-logo-light)) center / contain no-repeat;
+  border:0;box-shadow:none;border-radius:0;
+  vertical-align:middle;flex:none;
+}
+.yc-brand,.yc-loading,.ws[data-theme="dark"] .ws-brand,html[data-office-theme="dark"] .brand-chip,.r .yc-logo-on-dark {--yc-logo-image:var(--yc-logo-dark);}
+body .ws-side .ws-brand {align-items:flex-start;flex-direction:column;gap:2px;}
+body .ws-nav a.active,.r .nav a.on {background:var(--yc-paper);color:var(--yc-wine);box-shadow:inset 3px 0 var(--yc-red);}
+body .ws[data-theme="dark"] .ws-nav a.active {background:var(--yc-night);color:var(--yc-paper);}
+body :is(.od-bar,.yc-brand) {background:var(--yc-night);color:var(--yc-paper);}
+body .od {--od-ink:var(--yc-night);--od-paper:var(--yc-paper);}
+body .od-actions a,body .od-actions button {border-radius:0;}
+body .od-metrics button[aria-expanded="true"] {background:var(--yc-night);color:var(--yc-paper);}
+body .od-body {background:var(--yc-paper);}
+body .yc-auth {--yc-red:var(--yc-wine);--yc-navy:var(--yc-night);}
+body .od-list input[type=checkbox] {accent-color:var(--yc-wine);}
+body :is(.fp-scale[data-floor-zoomed],.fp-scale[data-floor-zoomed] .fp-hit,.fp-scale[data-floor-zoomed] .oa.pick) {cursor:grab;user-select:none;}
+body .fp-scale[data-floor-panning],body .fp-scale[data-floor-panning] * {cursor:grabbing !important;}
+@media(max-width:760px){body .ws .ws-brand{display:none;}}
+
+.ofc-dashboard > a.btn {display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:32px;padding:4px 12px;line-height:1.25;text-align:center;}
+body .wc .wc-tabs button.on, body .pc .pc-tabs button.on {background:#f7f5ee;color:#660000;box-shadow:inset 3px 0 0 #ff1200;}
+body .wc, body .pc .pc-body {background:#f2ead8;}
+body .wc .wc-msg:not(.me), body .pc .pc-msg:not(.me) {background:#f8efdd;}
+body .wc .wc-send textarea, body .wc textarea:is([aria-label="1:1 대화"],[aria-label="팀 메시지"]), body .pc .pc-send textarea {background:#fff;color:#30202c;}
+.team-settings-form {display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+.team-settings-form label,.team-login label {display:grid;gap:5px;font-size:14px;font-weight:700;}
+.team-settings-form select,.team-settings-form input {max-width:100%;}
+.team-credentials {padding:0;list-style:none;}
+.team-credentials li {display:flex;align-items:center;justify-content:space-between;padding:6px 0;}
+.team-login {display:grid;gap:12px;margin-top:12px;}
+.team-login input,.team-login select {min-height:40px;border:1px solid currentColor;background:#fff;color:#000e35;padding:6px 12px;}
+</style>
+</helmet>
+<div class="r" style="position:relative;width:1440px;height:1120px;display:flex;flex-direction:column;overflow:hidden;outline:16px solid #dc2626;outline-offset:-16px">
+<div data-tier="yt" aria-label="볼 수 있는 역할" style="position:absolute;left:28px;bottom:0;height:16px;line-height:16px;z-index:5;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:0;background:#dc2626;color:#fff;font-size:12px;font-weight:700;font-family:'Noto Sans KR',system-ui,sans-serif">Admin + 이지현 사무실 · 팀 계정 화면</div>
+<header style="height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#fff;border-bottom:1px solid #d4d4dc">
+<div style="display:flex;align-items:center;gap:14px"><a href="T2-TeamView.dc.html" aria-label="YC Office 첫 화면(이지현 사무실 보드)으로" style="display:flex;align-items:center;gap:8px;color:#1f1f24"><span class="yc-wordmark" role="img" aria-label="REMAX YC Realty"></span></a><span class="lbl">/</span><span>REMAX YC REALTY</span></div>
+<div style="display:flex;align-items:center;gap:14px"><span class="demo">와이어프레임 · 데모 데이터</span><span role="group" aria-label="사이트 언어" style="display:inline-flex;border:1px solid #c4c4ce;border-radius:8px;overflow:hidden;font-size:12px;font-weight:700"><span style="padding:4px 10px;background:#1f1f24;color:#fff">KR</span><span style="padding:4px 10px;background:#fff;color:#45454f">EN</span></span><button type="button" data-theme-btn aria-label="화면 모드 바꾸기 (지금: 라이트)" style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid #c4c4ce;border-radius:8px;background:#fff;color:#1f1f24;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>라이트 ▾</button><span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;background:#fbe9e8;color:#8f1f1a;font-weight:700;font-size:13px">이지현 사무실 ▾</span></div>
+</header>
+<nav aria-label="페이지 경로" style="height:40px;flex:none;display:flex;align-items:center;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid #e4e4ea;font-size:13px;overflow:hidden"><a href="T2-TeamView.dc.html" style="color:#45454f;padding:2px 6px;border-radius:6px;white-space:nowrap">이지현 사무실 AI</a><span aria-hidden="true" style="color:#8a8a95">/</span><span aria-current="page" style="font-weight:700;color:#1f1f24;padding:2px 6px;white-space:nowrap">활동 기록</span></nav>
+<div style="flex:1;display:flex;min-height:0">
+<nav class="nav" style="width:220px;flex:none;background:#fff;border-right:1px solid #d4d4dc;padding:16px 12px;display:flex;flex-direction:column;gap:4px" aria-label="팀 메뉴">
+<div class="lbl" style="padding:0 12px 4px;font-weight:700">이지현 사무실 AI</div>
+<a href="T2-TeamView.dc.html">사무실</a>
+<a href="T3-TeamDetail.dc.html">개요</a>
+<a href="T4-TeamTasks.dc.html">업무</a>
+<a href="T5-TeamSchedule.dc.html">일정</a>
+<a href="T6-TeamLog.dc.html" class="on">활동 기록</a>
+
+<div style="border-top:1px solid #e4e4ea;margin:4px 4px 0"></div>
+<a href="C1-CoWork.dc.html">캔버스 · YT × KR</a>
+</nav>
+<a href="T2-TeamView.dc.html" style="flex:1;min-width:0;padding:24px 20px;display:flex;flex-direction:column;gap:10px;opacity:.5;color:#1f1f24" aria-label="사무실로 돌아가기 (패널 닫기)">
+<div class="lbl">03-0 사무실 (흐리게)</div>
+<div style="display:flex;justify-content:center"><div style="width:200px;height:52px;border:2px solid #1f2433;border-radius:8px;background:#f5f6f9"></div></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px">
+<div class="ghost"></div><div class="ghost"></div><div class="ghost"></div><div class="ghost"></div><div class="ghost"></div><div class="ghost" style="border:2px solid #1f2433;background:#f5f6f9"></div><div class="ghost"></div><div class="ghost"></div><div class="ghost"></div><div class="ghost"></div>
+</div>
+</a>
+<aside style="width:900px;flex:none;background:#fff;border-left:1px solid #c4c4ce;padding:18px 24px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div></div>
+<a class="btn s" href="T2-TeamView.dc.html" aria-label="패널 닫고 사무실로"><span class="mk">1</span>닫기 ✕</a>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start">
+<div><div class="lbl" style="color:#1f2433;font-weight:700">03 · 팀 계정 화면 / 활동 기록 · 이지현 사무실 로그인</div>
+<div style="display:flex;align-items:center;gap:10px"><h2 style="margin:0;font-size:22px">이지현 사무실 AI</h2><span class="chip s-run">진행</span></div>
+<div class="muted">유튜브 · 쇼츠 · 릴스</div></div>
+<span style="display:inline-block;padding:2px 10px;border-radius:4px;font-size:12px;font-weight:700;border:1px solid #efc78a;background:#fdf0de;color:#7a4a06;align-self:flex-start">팀 계정 · 이 팀만</span>
+</div>
+<div style="display:flex;border-bottom:1px solid #d4d4dc">
+<a href="T3-TeamDetail.dc.html" class="tab">개요</a><a href="T4-TeamTasks.dc.html" class="tab">업무</a><a href="T5-TeamSchedule.dc.html" class="tab">일정</a><a href="T6-TeamLog.dc.html" class="tab on">활동 기록</a>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0">
+<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:6px"><span class="chip s-run" style="font-weight:700">전체</span><span class="chip s-wait">우리 팀</span><span class="chip s-wait">AI</span><span class="chip s-wait">캔버스</span></div><span class="btn s"><span class="mk">1</span>오늘 ▾</span></div>
+<div class="card" style="padding:0;overflow:hidden">
+<div style="display:grid;grid-template-columns:90px 130px 1fr;gap:12px;padding:11px 14px;align-items:center;font-size:13px"><span class="muted">10분 전</span><b>이지현 사무실 AI</b><span>B-roll 목록 작성 중 · 18개 중 11개</span></div>
+<div style="display:grid;grid-template-columns:90px 130px 1fr;gap:12px;padding:11px 14px;border-top:1px solid #e4e4ea;align-items:center;font-size:13px"><span class="muted">32분 전</span><b>롱폼 에디터</b><span>업무 메모: 인터뷰 컷 3번은 빼주세요</span></div>
+<div style="display:grid;grid-template-columns:90px 130px 1fr;gap:12px;padding:11px 14px;border-top:1px solid #e4e4ea;align-items:center;font-size:13px"><span class="muted">1시간 전</span><b><span style="color:#5b21b6">캔버스</span></b><span>이경은 사무실이 쇼츠 #12 섬네일 v2 올림</span></div>
+<div style="display:grid;grid-template-columns:90px 130px 1fr;gap:12px;padding:11px 14px;border-top:1px solid #e4e4ea;align-items:center;font-size:13px"><span class="muted">2시간 전</span><b>이지현 사무실 AI</b><span><span style="color:#8f1f1f">막힘 · Drive '편집 초안' 쓰기 OFF → 관리자에게 알림</span></span></div>
+<div style="display:grid;grid-template-columns:90px 130px 1fr;gap:12px;padding:11px 14px;border-top:1px solid #e4e4ea;align-items:center;font-size:13px"><span class="muted">어제</span><b>관리자</b><span>쇼츠 편집 구성안 v2 승인</span></div>
+<div style="display:grid;grid-template-columns:90px 130px 1fr;gap:12px;padding:11px 14px;border-top:1px solid #e4e4ea;align-items:center;font-size:13px"><span class="muted">어제</span><b>AI 총괄 실장</b><span>분양 프로젝트 B-roll 정리 배정</span></div>
+</div>
+<div class="lbl"><span class="mk">2</span> 행을 누르면 관련 업무로 · <span class="mk">3</span> 이 팀과 캔버스 기록만 보여요 (다른 팀 · 관리자 기록 없음)</div>
+</div>
+<div style="border-top:1px dashed #c4c4ce;padding-top:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 16px;font-size:12px">
+<div style="display:flex;gap:6px;align-items:center"><span class="mk">1</span>기간 선택 → 오늘 / 이번 주</div>
+<div style="display:flex;gap:6px;align-items:center"><span class="mk">2</span>행 → 관련 업무로 이동</div>
+<div style="display:flex;gap:6px;align-items:center"><span class="mk">3</span>보이는 범위 = 이 팀 + 캔버스</div>
+</div>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

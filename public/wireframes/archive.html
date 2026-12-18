@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'self'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YC Office 와이어프레임</title>
+
+<style>
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;background:#f6f6f8;color:#1f1f24}
+.wrap{max-width:1280px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:18px;margin:36px 0 12px}
+p{color:#5f5f6b;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.grid.m{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+a.card{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid #d4d4dc;border-radius:10px;padding:10px;color:#1f1f24;text-decoration:none}
+a.card:hover{border-color:#5b47c8}
+.thumb{position:relative;width:100%;overflow:hidden;border-radius:6px;background:#eee;pointer-events:none}
+.thumb iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}
+b{font-size:14px}
+</style>
+<style data-yc-brand="">:root {
+  --yc-logo-light: url('../brand/yc-full-02.png');
+  --yc-logo-dark: url('../brand/yc-full-12.png');
+  --yc-red: #ff1200; --yc-blue: #0043ff; --yc-wine: #660000;
+  --yc-night: #000e35; --yc-paper: #f7f5ee; --yc-black: #000000;
+}
+html { background:var(--yc-paper); }
+/* Brand the navigation and dashboard without processing artwork or text pixels. */
+body :is(.ws-brand,.yc-logo,.brand-chip) .yc-wordmark,.r .yc-wordmark {
+  display:inline-block;width:142px;height:34px;
+  background:transparent var(--yc-logo-image,var(--yc-logo-light)) center / contain no-repeat;
+  border:0;box-shadow:none;border-radius:0;
+  vertical-align:middle;flex:none;
+}
+.yc-brand,.yc-loading,.ws[data-theme="dark"] .ws-brand,html[data-office-theme="dark"] .brand-chip,.r .yc-logo-on-dark {--yc-logo-image:var(--yc-logo-dark);}
+body .ws-side .ws-brand {align-items:flex-start;flex-direction:column;gap:2px;}
+body .ws-nav a.active,.r .nav a.on {background:var(--yc-paper);color:var(--yc-wine);box-shadow:inset 3px 0 var(--yc-red);}
+body .ws[data-theme="dark"] .ws-nav a.active {background:var(--yc-night);color:var(--yc-paper);}
+body :is(.od-bar,.yc-brand) {background:var(--yc-night);color:var(--yc-paper);}
+body .od {--od-ink:var(--yc-night);--od-paper:var(--yc-paper);}
+body .od-actions a,body .od-actions button {border-radius:0;}
+body .od-metrics button[aria-expanded="true"] {background:var(--yc-night);color:var(--yc-paper);}
+body .od-body {background:var(--yc-paper);}
+body .yc-auth {--yc-red:var(--yc-wine);--yc-navy:var(--yc-night);}
+body .od-list input[type=checkbox] {accent-color:var(--yc-wine);}
+body :is(.fp-scale[data-floor-zoomed],.fp-scale[data-floor-zoomed] .fp-hit,.fp-scale[data-floor-zoomed] .oa.pick) {cursor:grab;user-select:none;}
+body .fp-scale[data-floor-panning],body .fp-scale[data-floor-panning] * {cursor:grabbing !important;}
+@media(max-width:760px){body .ws .ws-brand{display:none;}}
+
+.ofc-dashboard > a.btn {display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:32px;padding:4px 12px;line-height:1.25;text-align:center;}
+body .wc .wc-tabs button.on, body .pc .pc-tabs button.on {background:#f7f5ee;color:#660000;box-shadow:inset 3px 0 0 #ff1200;}
+body .wc, body .pc .pc-body {background:#f2ead8;}
+body .wc .wc-msg:not(.me), body .pc .pc-msg:not(.me) {background:#f8efdd;}
+body .wc .wc-send textarea, body .wc textarea:is([aria-label="1:1 대화"],[aria-label="팀 메시지"]), body .pc .pc-send textarea {background:#fff;color:#30202c;}
+.team-settings-form {display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+.team-settings-form label,.team-login label {display:grid;gap:5px;font-size:14px;font-weight:700;}
+.team-settings-form select,.team-settings-form input {max-width:100%;}
+.team-credentials {padding:0;list-style:none;}
+.team-credentials li {display:flex;align-items:center;justify-content:space-between;padding:6px 0;}
+.team-login {display:grid;gap:12px;margin-top:12px;}
+.team-login input,.team-login select {min-height:40px;border:1px solid currentColor;background:#fff;color:#000e35;padding:6px 12px;}
+</style>
+<link rel="stylesheet" href="./typography.css">
+</head>
+<body>
+<div class="wrap"><a href="/">← 거리 보기</a>
+<h1>YC Office 와이어프레임</h1>
+<p style="margin-bottom:8px">테두리 색 = 볼 수 있는 가장 낮은 역할 · <b style="color:#0f2557">남색</b> Admin 전용 · <b style="color:#dc2626">빨강</b> Admin + YT 팀 · <b style="color:#2563eb">파랑</b> Admin + KR 팀 · <b style="color:#7c3aed">보라</b> Admin + YT + KR 캔버스 · <b style="color:#c2410c">주황</b> 비밀번호 방문자 · <b style="color:#5f5f6b">회색 점선</b> 로그인 전 · 규칙</p>
+<p>공유 미리보기 · 카드를 누르면 화면이 열리고, 화면 안의 링크로 다음 화면으로 이동할 수 있어요. 예시 데이터는 데모입니다.</p>
+
+<h2>사무실 거리와 건물</h2>
+<div class="grid">
+  <a class="card" href="../">
+    <div class="thumb" data-w="1440" data-h="900"><iframe loading="lazy" src="../" title="빌딩 거리뷰 미리보기" aria-hidden="true" tabindex="-1"></iframe></div>
+    <b>빌딩 거리뷰</b>
+  </a>
+  <a class="card" href="../?building=exchange">
+    <div class="thumb" data-w="1440" data-h="900"><iframe loading="lazy" src="../?building=exchange" title="빌딩뷰 미리보기" aria-hidden="true" tabindex="-1"></iframe></div>
+    <b>빌딩뷰 · YC 직원 오피스</b>
+  </a>
+</div>
+
+<h2>00 로그인 → 로딩</h2>
+<div class="grid">
+<a class="card" href="../login"><div class="thumb" data-w="1440" data-h="1080"><iframe loading="lazy" src="../login" name="thumb-L1-Login" tabindex="-1"></iframe></div><b>00 로그인 (Admin · YT · KR)</b></a>
+<a class="card" href="L2-AdminPw.dc.html"><div class="thumb" data-w="1440" data-h="1080"><iframe loading="lazy" src="L2-AdminPw.dc.html" name="thumb-L2-AdminPw" tabindex="-1"></iframe></div><b>00-① Admin 비밀번호</b></a>
+<a class="card" href="L3-Loading.dc.html"><div class="thumb" data-w="1440" data-h="1080"><iframe loading="lazy" src="L3-Loading.dc.html" name="thumb-L3-Loading" tabindex="-1"></iframe></div><b>00-② 로딩 화면</b></a>
+<a class="card" href="L4-TeamPw.dc.html"><div class="thumb" data-w="1440" data-h="1080"><iframe loading="lazy" src="L4-TeamPw.dc.html" name="thumb-L4-TeamPw" tabindex="-1"></iframe></div><b>00-③ 팀 비밀번호 (YT · KR)</b></a>
+<a class="card" href="L5-TeamLoading.dc.html"><div class="thumb" data-w="1440" data-h="1080"><iframe loading="lazy" src="L5-TeamLoading.dc.html" name="thumb-L5-TeamLoading" tabindex="-1"></iframe></div><b>00-⑤ 팀 로딩 (YT · KR)</b></a>
+<a class="card" href="../team?as=yt"><div class="thumb" data-w="1440" data-h="1480"><iframe loading="lazy" src="../team?as=yt" name="thumb-T2-TeamView" tabindex="-1"></iframe></div><b>이지현 사무실</b></a>
+<a class="card" href="T7-TeamEdit.dc.html"><div class="thumb" data-w="1440" data-h="1120"><iframe loading="lazy" src="T7-TeamEdit.dc.html" name="thumb-T7-TeamEdit" tabindex="-1"></iframe></div><b>03-0-E 팀 화면 편집 · 격자 · 자석 스냅</b></a>
+<a class="card" href="T9-TeamDesks.dc.html"><div class="thumb" data-w="1440" data-h="1900"><iframe loading="lazy" src="T9-TeamDesks.dc.html" name="thumb-T9-TeamDesks" tabindex="-1"></iframe></div><b>03-7 부서 · 데스크 (방을 고르면)</b></a>
+<a class="card" href="T8-Approvals.dc.html"><div class="thumb" data-w="1440" data-h="1120"><iframe loading="lazy" src="T8-Approvals.dc.html" name="thumb-T8-Approvals" tabindex="-1"></iframe></div><b>03-6 대표실 · 결재함</b></a>
+<a class="card" href="T3-TeamDetail.dc.html"><div class="thumb" data-w="1440" data-h="1120"><iframe loading="lazy" src="T3-TeamDetail.dc.html" name="thumb-T3-TeamDetail" tabindex="-1"></iframe></div><b>03 팀 계정 상세 · 이지현 사무실</b></a>
+<a class="card" href="T4-TeamTasks.dc.html"><div class="thumb" data-w="1440" data-h="1120"><iframe loading="lazy" src="T4-TeamTasks.dc.html" name="thumb-T4-TeamTasks" tabindex="-1"></iframe></div><b>03-2 팀 업무 · 이지현 사무실</b></a>
+<a class="card" href="T5-TeamSchedule.dc.html"><div class="thumb" data-w="1440" data-h="1120"><iframe loading="lazy" src="T5-TeamSchedule.dc.html" name="thumb-T5-TeamSchedule" tabindex="-1"></iframe></div><b>03-3 팀 일정 · 이지현 사무실</b></a>
+<a class="card" href="T6-TeamLog.dc.html"><div class="thumb" data-w="1440" data-h="1120"><iframe loading="lazy" src="T6-TeamLog.dc.html" name="thumb-T6-TeamLog" tabindex="-1"></iframe></div><b>03-4 팀 활동 기록 · 이지현 사무실</b></a>
+<a class="card" href="C1-CoWork.dc.html"><div class="thumb" data-w="1440" data-h="1120"><iframe loading="lazy" src="C1-CoWork.dc.html" name="thumb-C1-CoWork" tabindex="-1"></iframe></div><b>03-5 캔버스 · YT × KR</b></a>
+<a class="card" href="R1-Roles.dc.html"><div class="thumb" data-w="1440" data-h="1080"><iframe loading="lazy" src="R1-Roles.dc.html" name="thumb-R1-Roles" tabindex="-1"></iframe></div><b>00-④ 역할별 접근 범위</b></a>
+</div>
+
+<h2>데스크톱 01–04</h2>
+<div class="grid">
+<a class="card" href="Main.dc.html"><div class="thumb" data-w="1440" data-h="1120"><iframe loading="lazy" src="Main.dc.html" name="thumb-Main" tabindex="-1"></iframe></div><b>01 관리자 홈</b></a>
+<a class="card" href="Main-Dark.dc.html"><div class="thumb" data-w="1440" data-h="1120"><iframe loading="lazy" src="Main-Dark.dc.html" name="thumb-Main-Dark" tabindex="-1"></iframe></div><b>01 관리자 홈 · 다크 모드</b></a>
+<a class="card" href="D2-Chief.dc.html"><div class="thumb" data-w="1440" data-h="1120"><iframe loading="lazy" src="D2-Chief.dc.html" name="thumb-D2-Chief" tabindex="-1"></iframe></div><b>02 AI 총괄 실장 상세</b></a>
+<a class="card" href="../hq"><div class="thumb" data-w="1440" data-h="1600"><iframe loading="lazy" src="../hq" name="thumb-T1-TeamBoard" tabindex="-1"></iframe></div><b>관리자 사무실</b></a>
+<a class="card" href="D3-Agent.dc.html"><div class="thumb" data-w="1440" data-h="1120"><iframe loading="lazy" src="D3-Agent.dc.html" name="thumb-D3-Agent" tabindex="-1"></iframe></div><b>03 전문 AI 상세 · 이름 변경 (Admin 화면)</b></a>
+<a class="card" href="D4-Connect.dc.html"><div class="thumb" data-w="1440" data-h="1120"><iframe loading="lazy" src="D4-Connect.dc.html" name="thumb-D4-Connect" tabindex="-1"></iframe></div><b>04 계정 연결</b></a>
+</div>
+
+<h2>데스크톱 05–07 · 대표 시나리오</h2>
+<div class="grid">
+<a class="card" href="D5-Perms.dc.html"><div class="thumb" data-w="1440" data-h="1120"><iframe loading="lazy" src="D5-Perms.dc.html" name="thumb-D5-Perms" tabindex="-1"></iframe></div><b>05 에이전트 권한 · 저장 확인</b></a>
+<a class="card" href="D6-Queue.dc.html"><div class="thumb" data-w="1440" data-h="1120"><iframe loading="lazy" src="D6-Queue.dc.html" name="thumb-D6-Queue" tabindex="-1"></iframe></div><b>06 새 업무 요청 · 일정 · 대기열</b></a>
+<a class="card" href="D7-Approval.dc.html"><div class="thumb" data-w="1440" data-h="1120"><iframe loading="lazy" src="D7-Approval.dc.html" name="thumb-D7-Approval" tabindex="-1"></iframe></div><b>07 결과물 승인</b></a>
+<a class="card" href="S-Scenario.dc.html"><div class="thumb" data-w="1440" data-h="1080"><iframe loading="lazy" src="S-Scenario.dc.html" name="thumb-S-Scenario" tabindex="-1"></iframe></div><b>대표 시나리오 · B-roll 정리</b></a>
+</div>
+
+<h2>모바일</h2>
+<div class="grid m">
+<a class="card" href="M1-Home.dc.html"><div class="thumb" data-w="390" data-h="844"><iframe loading="lazy" src="M1-Home.dc.html" name="thumb-M1-Home" tabindex="-1"></iframe></div><b>모바일 · 홈</b></a>
+<a class="card" href="M2-Detail.dc.html"><div class="thumb" data-w="390" data-h="844"><iframe loading="lazy" src="M2-Detail.dc.html" name="thumb-M2-Detail" tabindex="-1"></iframe></div><b>모바일 · 상세</b></a>
+<a class="card" href="M3-Perms.dc.html"><div class="thumb" data-w="390" data-h="844"><iframe loading="lazy" src="M3-Perms.dc.html" name="thumb-M3-Perms" tabindex="-1"></iframe></div><b>모바일 · 권한</b></a>
+</div>
+
+<h2>08 커스텀 페이지 빌더</h2>
+<div class="grid">
+<a class="card" href="B1-Builder.dc.html"><div class="thumb" data-w="1440" data-h="1120"><iframe loading="lazy" src="B1-Builder.dc.html" name="thumb-B1-Builder" tabindex="-1"></iframe></div><b>08 편집 화면</b></a>
+<a class="card" href="B2-Snap.dc.html"><div class="thumb" data-w="1440" data-h="1080"><iframe loading="lazy" src="B2-Snap.dc.html" name="thumb-B2-Snap" tabindex="-1"></iframe></div><b>08-① 자석 스냅 · 배치 불가</b></a>
+<a class="card" href="B3-Resize.dc.html"><div class="thumb" data-w="1440" data-h="1080"><iframe loading="lazy" src="B3-Resize.dc.html" name="thumb-B3-Resize" tabindex="-1"></iframe></div><b>08-② 리사이즈 멈춤</b></a>
+<a class="card" href="B4-Responsive.dc.html"><div class="thumb" data-w="1440" data-h="1080"><iframe loading="lazy" src="B4-Responsive.dc.html" name="thumb-B4-Responsive" tabindex="-1"></iframe></div><b>08-③ 화면 크기별 재배치</b></a>
+</div>
+<h2>09 에이전트 접근 · 공개 / 비공개 · 비밀번호</h2>
+<div class="grid">
+<a class="card" href="A1-Access.dc.html"><div class="thumb" data-w="1440" data-h="1120"><iframe loading="lazy" src="A1-Access.dc.html" name="thumb-A1-Access" tabindex="-1"></iframe></div><b>09 접근 설정 (대표 · 관리자)</b></a>
+<a class="card" href="A2-Guest.dc.html"><div class="thumb" data-w="1440" data-h="1080"><iframe loading="lazy" src="A2-Guest.dc.html" name="thumb-A2-Guest" tabindex="-1"></iframe></div><b>09-① 비밀번호 방문자 화면</b></a>
+</div>
+<h2>10 상단 고정 영역</h2>
+<div class="grid">
+<a class="card" href="N1-TopNav.dc.html"><div class="thumb" data-w="1440" data-h="1080"><iframe loading="lazy" src="N1-TopNav.dc.html" name="thumb-N1-TopNav" tabindex="-1"></iframe></div><b>10 YC Office · KR/EN · 페이지 경로</b></a>
+</div>
+</div>
+<script>
+function fit(){
+  document.querySelectorAll('.thumb').forEach(function(t){
+    var w=+t.dataset.w,h=+t.dataset.h,s=t.clientWidth/w,f=t.querySelector('iframe');
+    t.style.height=Math.round(h*s)+'px';
+    f.style.width=w+'px';f.style.height=h+'px';f.style.transform='scale('+s+')';
+  });
+}
+window.addEventListener('resize',fit);fit();
+</script>
+</body>
+</html>

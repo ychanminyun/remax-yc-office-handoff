@@ -1,0 +1,66 @@
+[
+  {
+    "id": "aof_map_compact-studio_day_v001",
+    "folder": "01_floor-maps",
+    "file": "aof_map_compact-studio_day_v001.png",
+    "prompt": "Use case: stylized-concept. Create original art direction material for an AI agent work office website, using the attached screenshot ONLY as a visual style reference, not as a scene to copy. Orthographic RPG top-down three-quarter pixel art, front-facing object facades, no isometric diagonals. Crisp square pixel clusters, no blur, no gradients, no photographic rendering. Warm honey oak, midnight navy walls, muted denim blue, cream tile, burgundy outline shadows, restrained mint/cyan monitor glow. Consistent light upper left, readable chunky silhouettes and 1-2 logical pixel dark outlines. No characters, logos, branding, watermarks or text. Polished consistent pixel game environment asset art.\nA complete spacious compact studio floor map in landscape format. Four individual workstations on honey oak floor, north wall bookshelves, small cream tiled kitchenette at upper right, separate denim carpet meeting nook at lower right, entrance at bottom center. All rooms fully visible, generous clear walking aisles, simple navy cutaway walls. Each workstation has monitor, keyboard, mug and chair. Cohesive playable environment composition.",
+    "transparent_background": false,
+    "reference": "00_reference/aof_reference_user-office_20261130.png"
+  },
+  {
+    "id": "aof_map_team-hub_day_v001",
+    "folder": "01_floor-maps",
+    "file": "aof_map_team-hub_day_v001.png",
+    "prompt": "Use case: stylized-concept. Create original art direction material for an AI agent work office website, using the attached screenshot ONLY as a visual style reference, not as a scene to copy. Orthographic RPG top-down three-quarter pixel art, front-facing object facades, no isometric diagonals. Crisp square pixel clusters, no blur, no gradients, no photographic rendering. Warm honey oak, midnight navy walls, muted denim blue, cream tile, burgundy outline shadows, restrained mint/cyan monitor glow. Consistent light upper left, readable chunky silhouettes and 1-2 logical pixel dark outlines. No characters, logos, branding, watermarks or text. Polished consistent pixel game environment asset art.\nA complete larger team headquarters floor map in landscape format. Eight workstations in two disciplined clusters, central circulation spine, glass-partition meeting room on right with six chairs, reception lower left, library lounge upper left, kitchenette upper right, small server room lower right. Oak main floor, cream kitchen, blue meeting carpet. All boundaries visible, spacious and readable, no characters.",
+    "transparent_background": false,
+    "reference": "00_reference/aof_reference_user-office_20261130.png"
+  },
+  {
+    "id": "aof_map_creative-loft_day_v001",
+    "folder": "01_floor-maps",
+    "file": "aof_map_creative-loft_day_v001.png",
+    "prompt": "Use case: stylized-concept. Create original art direction material for an AI agent work office website, using the attached screenshot ONLY as a visual style reference, not as a scene to copy. Orthographic RPG top-down three-quarter pixel art, front-facing object facades, no isometric diagonals. Crisp square pixel clusters, no blur, no gradients, no photographic rendering. Warm honey oak, midnight navy walls, muted denim blue, cream tile, burgundy outline shadows, restrained mint/cyan monitor glow. Consistent light upper left, readable chunky silhouettes and 1-2 logical pixel dark outlines. No characters, logos, branding, watermarks or text. Polished consistent pixel game environment asset art.\nA complete creative loft office floor map in landscape format. Six workstations, a large collaborative project table, sound booth and editing suite, pinboard wall, plant filled lounge, coffee bar, storage shelves. Warm oak main floor and navy walls with cream and blue zoning. L-shaped spatial plan with large open pathways and distinct quiet focus area. All room bounds visible.",
+    "transparent_background": false,
+    "reference": "00_reference/aof_reference_user-office_20261130.png"
+  },
+  {
+    "id": "aof_material_floor-wall-library_board_v001",
+    "folder": "02_textures",
+    "file": "aof_material_floor-wall-library_board_v001.png",
+    "prompt": "Use case: stylized-concept. Create original art direction material for an AI agent work office website, using the attached screenshot ONLY as a visual style reference, not as a scene to copy. Orthographic RPG top-down three-quarter pixel art, front-facing object facades, no isometric diagonals. Crisp square pixel clusters, no blur, no gradients, no photographic rendering. Warm honey oak, midnight navy walls, muted denim blue, cream tile, burgundy outline shadows, restrained mint/cyan monitor glow. Consistent light upper left, readable chunky silhouettes and 1-2 logical pixel dark outlines. No characters, logos, branding, watermarks or text. Polished consistent pixel game environment asset art.\nA neatly arranged material study sheet, 4 columns by 3 rows, 12 equally sized square swatches separated by wide plain cream gutters. Row 1: honey oak planks, dark walnut planks, pale birch planks, cream ceramic tile. Row 2: denim blue carpet, muted teal carpet, warm gray concrete, cream terrazzo. Row 3: navy painted wall with baseboard, cream wall with oak wainscot, glass partition with navy frame, red-brown brick wall. Each swatch flat face-on and fills its square. No labels. Texture development reference, no perspective.",
+    "transparent_background": false,
+    "reference": "00_reference/aof_reference_user-office_20261130.png"
+  },
+  {
+    "id": "aof_furniture_desks-seating_sheet_v001",
+    "folder": "03_furniture",
+    "file": "aof_furniture_desks-seating_sheet_v001.png",
+    "prompt": "Use case: stylized-concept. Create original art direction material for an AI agent work office website, using the attached screenshot ONLY as a visual style reference, not as a scene to copy. Orthographic RPG top-down three-quarter pixel art, front-facing object facades, no isometric diagonals. Crisp square pixel clusters, no blur, no gradients, no photographic rendering. Warm honey oak, midnight navy walls, muted denim blue, cream tile, burgundy outline shadows, restrained mint/cyan monitor glow. Consistent light upper left, readable chunky silhouettes and 1-2 logical pixel dark outlines. No characters, logos, branding, watermarks or text. Polished consistent pixel game environment asset art.\nTransparent-background furniture asset concept sheet. Exactly 12 isolated objects in a clean 4-column 3-row layout, generous spacing, no overlaps, no ground or floor. Row 1: bare oak work desk, bare walnut work desk, L-shaped oak desk, standing desk. Row 2: oak round meeting table, long meeting table, low coffee table, reception desk. Row 3: tan task chair, navy ergonomic chair, burgundy two-seat sofa, cream lounge chair. Same scale family, front/north-facing orientation, top and front sides visible. No equipment or props on surfaces.",
+    "transparent_background": true,
+    "reference": "00_reference/aof_reference_user-office_20261130.png"
+  },
+  {
+    "id": "aof_equipment_computers-devices_sheet_v001",
+    "folder": "04_equipment",
+    "file": "aof_equipment_computers-devices_sheet_v001.png",
+    "prompt": "Use case: stylized-concept. Create original art direction material for an AI agent work office website, using the attached screenshot ONLY as a visual style reference, not as a scene to copy. Orthographic RPG top-down three-quarter pixel art, front-facing object facades, no isometric diagonals. Crisp square pixel clusters, no blur, no gradients, no photographic rendering. Warm honey oak, midnight navy walls, muted denim blue, cream tile, burgundy outline shadows, restrained mint/cyan monitor glow. Consistent light upper left, readable chunky silhouettes and 1-2 logical pixel dark outlines. No characters, logos, branding, watermarks or text. Polished consistent pixel game environment asset art.\nTransparent-background computer equipment asset concept sheet. Exactly 12 isolated devices in 4 columns and 3 rows with generous empty margins. Row 1: open silver laptop with cyan screen, open dark laptop with code-like pixel marks, closed silver laptop, tablet on stand. Row 2: single desktop monitor, dual monitor pair, compact keyboard, mouse. Row 3: PC tower, compact printer, upright server rack, small network router. Same front-facing RPG angle as reference. No desks, no floor, no text or logos.",
+    "transparent_background": true,
+    "reference": "00_reference/aof_reference_user-office_20261130.png"
+  },
+  {
+    "id": "aof_props_office-essentials_sheet_v001",
+    "folder": "05_props",
+    "file": "aof_props_office-essentials_sheet_v001.png",
+    "prompt": "Use case: stylized-concept. Create original art direction material for an AI agent work office website, using the attached screenshot ONLY as a visual style reference, not as a scene to copy. Orthographic RPG top-down three-quarter pixel art, front-facing object facades, no isometric diagonals. Crisp square pixel clusters, no blur, no gradients, no photographic rendering. Warm honey oak, midnight navy walls, muted denim blue, cream tile, burgundy outline shadows, restrained mint/cyan monitor glow. Consistent light upper left, readable chunky silhouettes and 1-2 logical pixel dark outlines. No characters, logos, branding, watermarks or text. Polished consistent pixel game environment asset art.\nTransparent-background office props concept sheet. Exactly 16 isolated object groups in 4 columns and 4 rows. Row 1: leafy tall potted plant, small desk plant, low bookshelf with books, tall filing cabinet. Row 2: coffee machine, water cooler, vending machine, small refrigerator. Row 3: whiteboard on wheels with abstract pixel diagrams, cork pinboard, wall clock, framed landscape picture. Row 4: mug, desk lamp, stack of folders, waste basket. Generous clean transparent spacing. Consistent top-down front-facing RPG view, no floor, no labels.",
+    "transparent_background": true,
+    "reference": "00_reference/aof_reference_user-office_20261130.png"
+  },
+  {
+    "id": "aof_workstation_role-variants_sheet_v001",
+    "folder": "06_workstations",
+    "file": "aof_workstation_role-variants_sheet_v001.png",
+    "prompt": "Use case: stylized-concept. Create original art direction material for an AI agent work office website, using the attached screenshot ONLY as a visual style reference, not as a scene to copy. Orthographic RPG top-down three-quarter pixel art, front-facing object facades, no isometric diagonals. Crisp square pixel clusters, no blur, no gradients, no photographic rendering. Warm honey oak, midnight navy walls, muted denim blue, cream tile, burgundy outline shadows, restrained mint/cyan monitor glow. Consistent light upper left, readable chunky silhouettes and 1-2 logical pixel dark outlines. No characters, logos, branding, watermarks or text. Polished consistent pixel game environment asset art.\nTransparent-background completed workstation concept sheet, six isolated desk-and-chair assemblies in 3 columns by 2 rows, generous margins. Each is a complete oak desk with equipment and a chair, no floor. Top row: coding workstation with dual monitors, creative workstation with pen tablet and laptop, research workstation with laptop and open books. Bottom row: coordinator workstation with single monitor and paper planner, review workstation with wide monitor and documents, compact focus workstation with laptop and small plant. Consistent identical perspective and desk scale, restrained cyan or amber displays, no text or logos.",
+    "transparent_background": true,
+    "reference": "00_reference/aof_reference_user-office_20261130.png"
+  }
+]
