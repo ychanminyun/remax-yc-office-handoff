@@ -17,7 +17,7 @@ export function withLocalFloorContext(rooms: Room[], previous: Room[]): Room[] {
   return rooms.map(room => {
     const old = oldRooms.get(room.id);
     return {
-      ...room, memory: old?.memory, rules: old?.rules,
+      ...room, memory: room.memory ?? old?.memory, rules: room.rules ?? old?.rules,
       agents: room.agents.map(agent => withAgentContext(agent, oldAgents.get(agent.id))),
     };
   });
@@ -27,4 +27,13 @@ function withAgentContext(agent: FloorAgent, old?: FloorAgent): FloorAgent {
   if (!old) return agent;
   const { line, memory, manual, skills, plugins, taskTools } = old;
   return { ...agent, line, memory, manual, skills, plugins, taskTools: old.log === agent.log ? taskTools : undefined };
+}
+
+/** For the authenticated office only. Street and public views use sharedFloor. */
+export function officeLayout(rooms: Room[]) {
+  return sharedFloor(rooms).map((room,i) => ({...room, rules:rooms[i].rules, memory:rooms[i].memory}));
+}
+export function validRoomContext(room: Room) {
+  return (room.rules === undefined || (typeof room.rules === "string" && room.rules.length <= 24000)) &&
+    (room.memory === undefined || (Array.isArray(room.memory) && room.memory.every(v => typeof v === "string") && JSON.stringify(room.memory).length <= 64000));
 }

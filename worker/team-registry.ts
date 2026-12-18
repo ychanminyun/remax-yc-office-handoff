@@ -1,6 +1,6 @@
 import { officeHandoff } from "./office-handoff";
 import { entrySchema, officeEntry, renameOffice } from "./office-entry";
-import { sharedFloor } from "../workspace/office-floor-snapshot";
+import { officeLayout, validRoomContext, sharedFloor } from "../workspace/office-floor-snapshot";
 import { readOfficeFloor } from "./office-floor-snapshot";
 import { parseStaffDepartments, staffDepartments } from "../workspace/office-staff";
 import { attendanceRule, easternDateTime, effectiveAttendance, parseAttendanceChange, type AttendanceRecord, type WorkTimer, type WorkTimerCommand } from "../workspace/attendance";
@@ -425,7 +425,7 @@ export async function teamRegistry(req:Request,env:Env) {
     const team=url.searchParams.get("team");
     if(!isFloorId(team) || (!admin && own!==team)) return reply({error:"이 층을 볼 권한이 없어요."},403);
     const floor=await readOfficeFloor(db,team);
-    return floor ? reply({...floor,rooms:sharedFloor(floor.rooms)}) : reply({error:"사무실을 찾을 수 없어요."},404);
+    return floor ? reply({...floor,rooms:officeLayout(floor.rooms)}) : reply({error:"사무실을 찾을 수 없어요."},404);
   }
   if(route==="layout" && req.method==="POST"){
     const body=await req.text();
@@ -459,7 +459,8 @@ export async function teamRegistry(req:Request,env:Env) {
       input.departments = staff.map(({id,name})=>({id,name}));
       input.agents = staff.flatMap(dept=>dept.agents.map(({id,name})=>({id,name})));
       revision = crypto.randomUUID();
-      const serialized = JSON.stringify(sharedFloor(rooms));
+      if (!rooms.every(validRoomContext)) return reply({error:"부서 기억 및 규칙을 확인하세요."},400);
+      const serialized = JSON.stringify(officeLayout(rooms));
       writes.push(existing
         ? db.prepare("UPDATE office_floor_snapshot SET rooms=?,revision=? WHERE team=? AND revision=? RETURNING revision").bind(serialized,revision,id,input.revision)
         : db.prepare("INSERT INTO office_floor_snapshot VALUES(?,?,?) ON CONFLICT(team) DO NOTHING RETURNING revision").bind(id,serialized,revision));

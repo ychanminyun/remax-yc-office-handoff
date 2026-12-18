@@ -19,7 +19,7 @@ const compiled = await build({
         "./check-access": "export const askOnce=()=>true;",
         "./bridge-calendar-context": "export const readBridgeCalendar=()=>null; export const bridgeTaskWithCalendar=(task)=>task;",
         "./use-office-management": "export const managementApi=(...args)=>globalThis.fixtureManagement(...args);",
-        "./agent-capabilities": "export const planAgentTask=(task,agent)=>({plan:{plugins:agent.plugins?.map(plugin=>plugin.name)??[]}}); export const skillsOf=agent=>agent.skills??[];",
+        "./agent-capabilities": "export const manualOf=a=>a.manual??'default'; export const planAgentTask=(task,agent)=>({plan:{plugins:agent.plugins?.map(plugin=>plugin.name)??[]}}); export const skillsOf=agent=>agent.skills??[];",
       };
       context.onResolve({filter:/./}, request => Object.hasOwn(dependencies,request.path)
         ? {path:request.path,namespace:"office-runtime-fixture"} : undefined);
@@ -30,7 +30,7 @@ const compiled = await build({
 const { directOrder } = await import("data:text/javascript;base64," + Buffer.from(compiled.outputFiles[0].text).toString("base64"));
 
 test("Bridge work loads current profiles, uses separate draft and review providers and scopes apps per employee", async () => {
-  const rooms = [{name:"Design",kind:"desks",agents:[
+  const rooms = [{name:"Design",rules:"check",memory:["context"],kind:"desks",agents:[
     {id:"worker",name:"Editor",role:"Draft",ai:"claude"},
     {id:"lead",name:"Lead",role:"Review",ai:"chatgpt",lead:true},
   ]}];
@@ -68,6 +68,7 @@ test("Bridge work loads current profiles, uses separate draft and review provide
   await directOrder("yt","Draft notes",[{id:"worker",name:"Editor"}],rooms);
   assert.deepEqual(transitions,["create","start","draft","review"]);
   assert.deepEqual(messages.map(message=>message.provider),["codex","claude"]);
+  assert.ok(messages.every(m=>m.employee.departmentRules==="check" && m.employee.departmentMemory[0]==="context"));
   assert.ok(messages.every(message=>message.employee.manual==="saved manual"&&message.employee.memory==="saved memory"));
   assert.deepEqual(messages[0].appAccess,{Notion:"read"});
   assert.equal(messages[1].appAccess,undefined);

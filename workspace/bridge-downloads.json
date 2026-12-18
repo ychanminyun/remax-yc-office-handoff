@@ -1,11 +1,11 @@
 {
   "macOS": {
-    "file": "YC-Office-Bridge-0.8.0.pkg",
+    "file": "YC-Office-Bridge-0.9.1.pkg",
     "size": 0,
     "sha256": ""
   },
   "Windows": {
-    "file": "YC-Office-Bridge-0.8.0.exe",
+    "file": "YC-Office-Bridge-0.9.1.exe",
     "size": 0,
     "sha256": ""
   }

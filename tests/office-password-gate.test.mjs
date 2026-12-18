@@ -202,7 +202,35 @@ test("handoff exports office settings for HQ and restores them only on an enable
   const downloaded = await request(source, route, sourceAdmin);
   assert.match(downloaded.headers.get("content-disposition"), /settings\.private\.json/);
   const backup = await downloaded.json();
-  assert.deepEqual(JSON.parse(backup.tables.office_agent_profiles[0].profile), fixture);
+  assert.equal(backup.format,"yc-office-settings/v2");
+  assert.equal(backup.tables.office_floor_snapshot.length,3);
+  for (const {team,rooms} of backup.tables.office_floor_snapshot) {
+    const agents=JSON.parse(rooms).flatMap(r=>r.agents);
+    assert.ok(agents.length>0);
+    for(const agent of agents){
+      const match=r=>r.team===team&&r.agent===agent.id;
+      assert.ok(["auto","chatgpt","claude"].includes(agent.ai));
+      assert.equal(backup.tables.office_access.filter(match).length,1);
+      const profile=JSON.parse(backup.tables.office_agent_profiles.find(match).profile);
+      assert.ok(profile.manual);
+      assert.ok(Array.isArray(profile.skills)&&Array.isArray(profile.plugins));
+      assert.equal(typeof profile.memory,"string");
+    }
+  }
+  const office=backup.tables.office_floor_snapshot.find(r=>r.team==="yt");
+  const rooms=JSON.parse(office.rooms);
+  const dept=rooms.find(r=>r.agents.length && r.kind==="desks");
+  const emp=dept.agents[0];
+  dept.rules="Always review";
+  dept.memory=["Private context"];
+  emp.ai="chatgpt";
+  office.rooms=JSON.stringify(rooms);
+  const match=r=>r.team==="yt"&&r.agent===emp.id;
+  backup.tables.office_agent_profiles.find(match).profile=JSON.stringify({...fixture,skills:["editor"],plugins:[{name:"test",keywords:["draft"],provider:"chatgpt"}]});
+  backup.tables.office_access.find(match).grants='["apps"]';
+  backup.tables.office_tools.push({id:"test",team:"yt",agent:emp.id,agent_name:emp.name,service:"test",provider:"codex",plugin:"test",access:"read",updated_at:1,version:1});
+
+  assert.deepEqual(JSON.parse(backup.tables.office_agent_profiles.find(r=>r.agent==="agent-a").profile), fixture);
   assert.equal(Object.hasOwn(backup.tables, "office_keys"), false);
   assert.equal(Object.hasOwn(backup.tables, "office_notion_calendar_oauth"), false);
   assert.equal((await request(destination, route, destinationAdmin, backup)).status, 405);
@@ -210,6 +238,10 @@ test("handoff exports office settings for HQ and restores them only on an enable
   const restored = await request(destination, route, destinationAdmin, backup);
   assert.equal(restored.status, 200);
   assert.deepEqual((await (await request(destination, route, destinationAdmin)).json()).tables, backup.tables);
+  assert.equal((await destination.DB.prepare("SELECT state FROM office_tools WHERE id='test'").first()).state,"expired");
+  const incomplete = structuredClone(backup);
+  incomplete.tables.office_agent_profiles = incomplete.tables.office_agent_profiles.filter(r=>!match(r));
+  assert.equal((await request(destination, route, destinationAdmin, incomplete)).status,400);
   const invalid = structuredClone(backup);
   invalid.tables.office_agent_profiles.push(invalid.tables.office_agent_profiles[0]);
   assert.equal((await request(destination, route, destinationAdmin, invalid)).status, 400);

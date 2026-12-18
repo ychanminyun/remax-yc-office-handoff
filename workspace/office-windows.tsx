@@ -1,4 +1,6 @@
 "use client";
+import { manualOf } from "./agent-capabilities";
+export { manualOf } from "./agent-capabilities";
 import {needsSearch} from "./agent-access";
 import {AccessPanel} from "./access-panel";
 import {directOrder} from "./direct-office";
@@ -663,8 +665,6 @@ const STATUS_PICK: { k: DeskStatus; l: string }[] = [
   { k: "run", l: "작업 중" },
   { k: "approval", l: "결재 대기" },
 ];
-export const manualOf = (a: FloorAgent, room: Room) =>
-  a.manual ?? `${room.name}에서 ${a.role.replace(/^팀장:\s*/, "")}을(를) 맡아요. 결과물은 팀 폴더에 저장하고, 대표 승인 전에는 밖으로 보내지 않아요.`;
 const lineOf = (a: FloorAgent) =>
   a.line ?? (a.status === "approval" ? "결재 올려 뒀어요. 확인 부탁드려요!" : a.status === "idle" ? "다음 일 기다리는 중이에요." : a.status === "setup" ? "연결되면 바로 시작할게요." : "열심히 하는 중이에요.");
 

@@ -29,7 +29,7 @@ import {
   floorRecord, layoutEdit, layoutKey, restoreLayout, writeFloorRecord, type LayoutHistory,
 } from "./floor-layout-store";
 import { waitForFloor, fetchFloor, floorPublishing, floorReady, localOnlyFloor, observeFloor, publishFloor } from "./publish-floor";
-import { sharedFloor, withLocalFloorContext } from "./office-floor-snapshot";
+import { officeLayout, sharedFloor, withLocalFloorContext } from "./office-floor-snapshot";
 import { teamRecord } from "./team-directory";
 import { bindFloorZoom } from "./floor-zoom.mjs";
 import type { OfficeApprovalSummary } from "./office-approval-summary";
@@ -101,7 +101,7 @@ export function useFloorRooms(team: TeamId) {
       const floor = await fetchFloor(team);
       if (floorPublishing(team) || before !== readRaw(team)) return;
       const current = floorRecord(before);
-      if ((!floor.legacy || !current.rooms) && JSON.stringify(sharedFloor(current.rooms ?? [])) !== JSON.stringify(sharedFloor(floor.rooms))) {
+      if ((!floor.legacy || !current.rooms) && JSON.stringify(officeLayout(current.rooms ?? [])) !== JSON.stringify(officeLayout(withLocalFloorContext(floor.rooms,current.rooms ?? [])))) {
         writeFloorRecord(team, withLocalFloorContext(floor.rooms, current.rooms ?? []), current.history);
         window.dispatchEvent(new Event(EVT));
       }

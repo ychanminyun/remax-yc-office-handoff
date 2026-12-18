@@ -8,7 +8,7 @@ import {appStatus} from './app-status.mjs'
 import {connected,run,installed,openConsole} from './runner.mjs'
 
 const base='http://127.0.0.1:37881'
-const offices=new Set(['http://127.0.0.1:8090'])
+const offices=new Set(['http://127.0.0.1:8090','http://localhost:8090','https://office.example.invalid'])
 const staff=Object.entries(TEAM_FLOOR).flatMap(([team,rooms])=>rooms.filter(r=>r.kind==='desks'&&!r.hidden)
   .flatMap(r=>r.agents.map(({id,name,role,ai,manual})=>({team,room:r.name,id,name,role,ai,manual}))))
 const pages=new Map()
@@ -57,7 +57,7 @@ export const server=createServer(async (req,res)=>{
   res.setHeader('Referrer-Policy','no-referrer')
   if(req.headers.host!==new URL(base).host || req.socket.remoteAddress!=='127.0.0.1')return reply(403,{})
   try{
-    if(req.method==='GET'&&req.url==='/health')return reply(200,{service:'YC Office Bridge',version:'0.9.0',busy})
+    if(req.method==='GET'&&req.url==='/health')return reply(200,{service:'YC Office Bridge',version:'0.9.1',busy})
     const appCheck=req.url.startsWith('/app-status?') && ['http://127.0.0.1:8090','http://localhost:8090','https://office.example.invalid'].includes(req.headers.origin)
     if((appCheck || (req.url==='/availability'&&offices.has(req.headers.origin)))&&['GET','OPTIONS'].includes(req.method)){
       res.setHeader('Access-Control-Allow-Origin',req.headers.origin)
@@ -122,6 +122,8 @@ export const server=createServer(async (req,res)=>{
       if(typeof a.team!=='string'||! /^(hq|yt|kr|team-[a-zA-Z0-9_-]{1,110})$/.test(a.team)||a.id!==body.id||a.team!==body.team||
         !['id','name','room','role','manual'].every(k=>typeof a[k]==='string'&&a[k].length<=(k==='manual'?12000:500)))return reply(400,{error:'직원 정보를 확인하세요.'})
       if ((a.memory!==undefined&&(typeof a.memory!=='string'||a.memory.length>24000))||
+          (a.departmentRules!==undefined&&(typeof a.departmentRules!=='string'||a.departmentRules.length>24000))||
+          (a.departmentMemory!==undefined&&(!Array.isArray(a.departmentMemory)||!a.departmentMemory.every(x=>typeof x==='string')||JSON.stringify(a.departmentMemory).length>64000))||
           (a.skills!==undefined&&(!Array.isArray(a.skills)||a.skills.length>50||!a.skills.every(x=>typeof x==='string'&&x.length<=160)))||
           (a.plugins!==undefined&&(!Array.isArray(a.plugins)||a.plugins.length>50||!a.plugins.every(x=>x&&typeof x.name==='string'&&x.name.length<=80&&
             (x.nativeId===undefined||typeof x.nativeId==='string'&&/^[a-z0-9][a-z0-9_.-]*@[a-z0-9][a-z0-9_.-]*$/i.test(x.nativeId)&&x.nativeId.length<=150)))))

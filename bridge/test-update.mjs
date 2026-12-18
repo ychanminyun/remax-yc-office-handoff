@@ -9,8 +9,8 @@ import {setTimeout as wait} from 'node:timers/promises'
 import {decode,newer} from './bridge/verify.mjs'
 const bytes=readFileSync('stable.json'),key=readFileSync('bridge/release.pem')
 const release=decode(bytes,key)
-assert.throws(()=>decode(bytes.toString().replace('0.8.0','0.8.1'),key))
-assert(newer('0.10.0','0.9.1')&&!newer('0.6.9','0.8.0')&&!newer('0.8.0','0.8.0'))
+assert.throws(()=>decode(bytes.toString().replace('0.9.1','0.9.2'),key))
+assert(newer('0.10.0','0.9.1')&&!newer('0.6.9','0.9.1')&&!newer('0.9.1','0.9.1'))
 const tmp=mkdtempSync(join(tmpdir(),'yc-test-'))
 for(const dir of ['bridge','workspace'])cpSync(dir,join(tmp,dir),{recursive:true})
 const {privateKey,publicKey}=generateKeyPairSync('ed25519')
@@ -30,7 +30,7 @@ function run(){
  return Promise.race([once(child,'exit'),wait(8000,null,{ref:false}).then(()=>{throw Error('timeout')})])
 }
 try{
- write('feed',feed('0.8.1',service.replace('0.8.0','0.8.1')))
+ write('feed',feed('0.9.2',service.replace('0.9.1','0.9.2')))
  const exit=run()
  await wait(480)
  assert(existsSync(join(tmp,'bridge/next.json')))
@@ -39,15 +39,15 @@ try{
  const done=run()
  await wait(650)
  const health=async()=> (await (await fetch('http://127.0.0.1:39872/health')).json()).version
- assert.equal(await health(),'0.8.1')
+ assert.equal(await health(),'0.9.2')
  assert(existsSync(join(tmp,'bridge/active.json')))
  child.kill()
  await done
- write('bridge/next.json',feed('0.8.2','throw Error("failed trial")'))
+ write('bridge/next.json',feed('0.9.3','throw Error("failed trial")'))
  assert.equal((await run())[0],1)
  const last=run()
  await wait(600)
- assert.equal(await health(),'0.8.1')
+ assert.equal(await health(),'0.9.2')
  child.kill()
  await last
  console.log('PASS verified signature, tamper rejection, downgrade guard, idle delay, signed activation and rollback')

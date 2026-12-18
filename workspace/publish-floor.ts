@@ -1,6 +1,6 @@
 import { inDemo, officeLocal } from "../demo-view";
 import { sharePreview } from "../share-preview";
-import { sharedFloor, type OfficeFloorSnapshot } from "./office-floor-snapshot";
+import { officeLayout, type OfficeFloorSnapshot } from "./office-floor-snapshot";
 import { teamApi } from "./team-directory";
 import type { Room } from "./team-floor";
 
@@ -21,7 +21,7 @@ export function observeFloor(team: string, revision: string) {
 
 export function publishFloor(team: string, rooms: Room[]) {
   if (localOnlyFloor()) return Promise.resolve();
-  const input = sharedFloor(rooms);
+  const input = officeLayout(rooms);
   const sent = (pending.get(team) ?? Promise.resolve()).then(async () => {
     const revision = revisions.get(team);
     if (revision === undefined) throw Error("사무실을 불러오는 중이에요.");

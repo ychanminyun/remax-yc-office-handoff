@@ -94,7 +94,7 @@ export function BridgeDownload(){
    </a>;
  }
  return <section className="panel yc-download" aria-label="YC Office Bridge 다운로드">
-  <header className="panel-head"><h2>YC Office Bridge <small>서비스 v0.9.0</small></h2>
+  <header className="panel-head"><h2>YC Office Bridge <small>서비스 v0.9.1</small></h2>
    {detected&&<span>{detected} 감지됨</span>}</header>
   <div className="panel-body">
    <div className="yc-download-top">

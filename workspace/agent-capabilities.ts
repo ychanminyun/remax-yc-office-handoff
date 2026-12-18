@@ -32,3 +32,6 @@ export function planAgentTask(text: string, agent: FloorAgent, choice?: AiChoice
     missing: candidates.filter(candidate => !plugins.some(plugin => matchesLabel(plugin.name, candidate.label))),
   };
 }
+
+export const manualOf = (a: FloorAgent, room: {name:string}) =>
+  a.manual ?? `${room.name}에서 ${a.role.replace(/^팀장:\s*/, "")}을(를) 맡아요. 결과물은 팀 폴더에 저장하고, 대표 승인 전에는 밖으로 보내지 않아요.`;

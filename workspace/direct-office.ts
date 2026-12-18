@@ -1,3 +1,4 @@
+import { manualOf } from "./agent-capabilities";
 import { bridgeTaskWithCalendar, readBridgeCalendar } from "./bridge-calendar-context";
 import type {Policy} from "./execution-policy";
 import {askOnce} from "./check-access";
@@ -30,7 +31,7 @@ export async function directOrder(team:string,prompt:string,targets:Target[],roo
   if(running)throw Error("현재 지시한 업무가 끝나면 다시 보내세요.");
   if(!prompt.trim()||prompt.length>12000||!targets.length)throw Error("담당 직원과 12,000자 이내의 지시문을 확인하세요.");
   const staff=rooms.filter(r=>!r.hidden&&r.kind==="desks").flatMap(r=>r.agents.map(a=>({
-    ...a,team,room:r.name
+    ...a,team,room:r.name,departmentRules:r.rules,departmentMemory:r.memory
   })));
   const plans=targets.map(t=>{
     const employee=t.id==="boss"?(staff.find(a=>a.lead)??staff[0]):staff.find(a=>a.id===t.id);
@@ -85,7 +86,8 @@ export async function directOrder(team:string,prompt:string,targets:Target[],roo
     const department = latestFloor?.rooms.find(room=>!room.hidden && room.kind==="desks" && room.agents.some(item=>item.id===agent.id));
     const current = department?.agents.find(item=>item.id===agent.id);
     if (latestFloor && !current && agent.id!=="office-schedule-agent") throw Error("저장된 직원 명단이 바뀌었습니다. 다시 열어 주세요.");
-    const profileAgent = {...agent,...current,room:department?.name ?? agent.room};
+    const profileAgent = {...agent,...current,room:department?.name ?? agent.room,
+      departmentRules:department?.rules ?? agent.departmentRules, departmentMemory:department?.memory ?? agent.departmentMemory};
     const query = new URLSearchParams({team,agent:agent.id});
     const profile = (inDemo() || sharePreview ? Promise.resolve(null)
       : teamApi<{context:AgentContext} | null>("agent-profile?" + query))
@@ -97,7 +99,8 @@ export async function directOrder(team:string,prompt:string,targets:Target[],roo
   const run=(agent:typeof staff[number],task:string,review:boolean,web=false,onStarted?:()=>Promise<void>,appAccess?:Record<string,"read"|"write">,request=task)=>new Promise<string>((ok,fail)=>{
     const provider = providerFor(agent);
     const employee = {id:agent.id,name:agent.name,team,room:agent.room,role:agent.role,
-      manual:agent.manual ?? "",memory:agent.memory ?? "",skills:skillsOf(agent),
+      manual:manualOf(agent,{name:agent.room}),memory:agent.memory ?? "",skills:skillsOf(agent),
+      departmentRules:agent.departmentRules,departmentMemory:agent.departmentMemory,
       plugins:(review ? [] : registeredPlugins(agent,request))
         .map(({name,nativeId})=>({name,nativeId}))};
     if(popup.closed){fail(Error("실행 창이 닫혔습니다."));return}
