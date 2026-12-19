@@ -1,3 +1,4 @@
+import { syncLocalSettings } from "./local-settings";
 import { officeHandoff } from "./office-handoff";
 import { entrySchema, officeEntry, renameOffice } from "./office-entry";
 import { officeLayout, validRoomContext, sharedFloor } from "../workspace/office-floor-snapshot";
@@ -36,6 +37,7 @@ type Env = AuthEnv & NotionShortsEnv & NotionUploadEnv & {DB?:Database; BUCKET?:
 type TeamRow = {id:string; name:string; template:"yt"|"kr"; config:string; permissions:string};
 type TeamSession = {id:string; keyId:string; name:string; template:"admin"|"yt"|"kr"};
 const workspaceSchema = [
+  "CREATE TABLE IF NOT EXISTS office_profile_recovery(team TEXT NOT NULL,fingerprint TEXT NOT NULL,settings TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(team,fingerprint))",
   ...entrySchema,
   "CREATE TABLE IF NOT EXISTS office_appearance(account TEXT PRIMARY KEY NOT NULL,preference TEXT NOT NULL)",
   "CREATE TABLE IF NOT EXISTS office_agent_profiles(team TEXT NOT NULL,agent TEXT NOT NULL,profile TEXT NOT NULL,version INTEGER NOT NULL,PRIMARY KEY(team,agent))",
@@ -340,6 +342,11 @@ export async function teamRegistry(req:Request,env:Env) {
     await db.prepare("INSERT INTO office_appearance(account,preference) VALUES(?,?) ON CONFLICT(account) DO UPDATE SET preference=excluded.preference")
       .bind(account,input.preference).run();
     return reply({preference:input.preference},200,headers);
+  }
+  if (route==="local-settings" && req.method==="POST") {
+    const team=url.searchParams.get("team");
+    if(!isFloorId(team) || (!admin && team!==own))return reply({error:"본인 사무실만 동기화할 수 있어요."},403);
+    return syncLocalSettings(db,team,await passwordRequest());
   }
   if (route === "agent-profile") {
     const team = url.searchParams.get("team");

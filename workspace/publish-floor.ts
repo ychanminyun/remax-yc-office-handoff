@@ -1,3 +1,4 @@
+import { syncLocal } from "./local-settings";
 import { inDemo, officeLocal } from "../demo-view";
 import { sharePreview } from "../share-preview";
 import { officeLayout, type OfficeFloorSnapshot } from "./office-floor-snapshot";
@@ -12,6 +13,7 @@ export const floorReady = (team: string) => localOnlyFloor() || revisions.has(te
 export const floorPublishing = (team: string) => pending.has(team);
 
 export async function fetchFloor(team: string) {
+  await syncLocal(team);
   return teamApi<OfficeFloorSnapshot>("layout?" + new URLSearchParams({ team }));
 }
 

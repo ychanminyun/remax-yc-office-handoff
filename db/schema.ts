@@ -77,3 +77,10 @@ export const officeNotionCalendarOAuth = sqliteTable("office_notion_calendar_oau
   sessionHash: text("session_hash").notNull().default(""),
   stateExpiry: integer("state_expiry").notNull().default(0),
 });
+
+export const officeProfileRecovery = sqliteTable("office_profile_recovery", {
+  team: text().notNull(),
+  fingerprint: text().notNull(),
+  settings: text().notNull(),
+  created: integer().notNull(),
+}, table => [primaryKey({columns:[table.team,table.fingerprint]})]);

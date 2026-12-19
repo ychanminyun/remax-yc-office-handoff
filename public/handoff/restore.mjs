@@ -80,7 +80,7 @@ download.onclick = async () => {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-    notice.textContent = `다운로드 요청 완료 · ${report.join(" / ")} · 직원별 AI, 프로필과 권한 포함. 연결 앱은 이전 후 다시 인증하세요.`;
+    notice.textContent = `다운로드 요청 완료 · ${report.join(" / ")} · 직원별 AI, 프로필과 권한 포함. 별도 보관한 기기 설정 ${data.tables.office_profile_recovery?.length ?? 0}건. 연결 앱은 이전 후 다시 인증하세요.`;
   } catch { notice.textContent = "설정을 가져오지 못했습니다. 잠시 후 다시 시도하세요."; }
   finally { busy = download.disabled = false; }
 };
@@ -112,7 +112,7 @@ function includeLocalContext(data) {
         const profile = profiles.get(id);
         if (!profile || !grants.has(id)) throw Error();
         const prior = employees.get(agent.id);
-        if (prior && generated.has(id)) {
+        if (prior && prior.name === agent.name && generated.has(id)) {
           const context = JSON.parse(profile.profile);
           for (const field of ["memory","manual","skills","plugins"]) context[field] = prior[field] ?? context[field];
           profile.profile = JSON.stringify(context);

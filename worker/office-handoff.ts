@@ -101,6 +101,7 @@ type Table = { key: number; columns: Record<string, ColumnType> };
 // The allowlist contains settings only. Local connector registrations are tied to the
 // original account and device and must be created again on the destination.
 const tables: Record<string, Table> = {
+  office_profile_recovery: {key:2,columns:{team:"text",fingerprint:"text",settings:"text",created:"integer"}},
   office_buildings: { key: 1, columns: { id: "text", name: "text", color: "text" } },
   office_teams: { key: 1, columns: { id: "text", name: "text", template: "text", config: "text", permissions: "text" } },
   office_occupancy: { key: 1, columns: { team: "text", building: "text" } },
@@ -153,6 +154,7 @@ export async function officeHandoff(req: Request, db: Database, allowImport: boo
   let imported: { format?: unknown; tables?: Record<string, unknown> } | null;
   try { imported = JSON.parse(data); }
   catch { return invalid(); }
+  if(imported?.tables && typeof imported.tables==="object") imported.tables.office_profile_recovery ??= [];
   const legacy = imported?.format === "yc-office-settings/v1";
   if (legacy && imported?.tables && typeof imported.tables==="object") {
     for (const key of ["office_execution_policy","office_attendance","office_tools","office_prompt_departments","office_prompt_department_layout"]) imported.tables[key] ??= [];

@@ -301,3 +301,54 @@ test("HQ can edit every office and each team can edit only its own office", asyn
     assert.equal((await send("/api/teams/office-handoff", session)).status, actor === "hq" ? 200 : 403);
   }
 });
+test("Login sync preserves local profiles without replacing server settings or resurrecting removed staff", async () => {
+  const route = "/api/teams/office-handoff";
+  const source = { DB: database() };
+  const destination = { DB: database() };
+  const request = (env, path, session, data) => worker.fetch(new Request(host + path, {
+    method: data === undefined ? "GET" : "POST",
+    headers: { origin: host, "content-type": "application/json", cookie: session ?? "" },
+    body: data === undefined ? undefined : JSON.stringify(data),
+  }), env, { waitUntil() {} });
+  const setUp = async env => {
+    const password = crypto.randomUUID();
+    assert.equal((await request(env, "/api/company/owner", "", { label: "Owner", password })).status, 201);
+    return (await request(env, "/api/company/login", "", { id: "hq", password })).headers.get("set-cookie").split(";")[0];
+  };
+  const sourceAdmin = await setUp(source);
+  const destinationAdmin = await setUp(destination);
+  const teamPassword = crypto.randomUUID();
+  assert.equal((await request(source, "/api/teams/key", sourceAdmin, { id: "yt", password: teamPassword })).status, 201);
+  const teamSession = (await request(source, "/api/company/login", "", { id: "yt", password: teamPassword })).headers.get("set-cookie").split(";")[0];
+  const sync="/api/teams/local-settings?team=yt";
+  const layout=async()=> (await request(source,"/api/teams/layout?team=yt",teamSession)).json();
+  const dept=(await layout()).rooms.find(r=>r.agents.length);
+  const {id,name}=dept.agents[0];
+  const item={kind:"agent",id,name,ai:"chatgpt",context:{memory:"private",manual:"instructions",skills:["audit"],plugins:[{name:"example",provider:"chatgpt",keywords:["check"]}]}};
+  assert.equal((await request(source,sync,"",item)).status,401);
+  assert.equal((await request(source,sync.replace("=yt","=kr"),teamSession,item)).status,403);
+  assert.equal((await request(source,sync,teamSession,{...item,ai:"unknown"})).status,400);
+  const post=async data=>{const r=await request(source,sync,teamSession,data);assert.equal(r.status,200);return r.json()};
+  assert.deepEqual(await post(item),{conflict:false,changed:true});
+  assert.deepEqual(await post(item),{conflict:false,changed:false});
+  assert.equal((await post({kind:"department",id:dept.id,name:dept.name,memory:["dept"],rules:"review"})).changed,true);
+  const stale={...item,ai:"claude",context:{memory:"different"}};
+  assert.equal((await post(stale)).conflict,true);
+  assert.equal((await post(stale)).conflict,true);
+  assert.equal((await post({...item,id:"old-desk"})).conflict,true);
+  const current=(await layout()).rooms.find(r=>r.id===dept.id);
+  assert.equal(current.rules,"review");
+  assert.equal(current.agents[0].ai,"chatgpt");
+  assert.ok(!current.agents.some(a=>a.id==="old-desk"));
+  const profile="/api/teams/agent-profile?team=yt&agent="+id;
+  assert.deepEqual((await (await request(source,profile,teamSession)).json()).context,item.context);
+  const blank={memory:"",manual:"",skills:[],plugins:[]};
+  assert.equal((await request(source,profile,teamSession,{version:1,context:blank})).status,200);
+  assert.equal((await post(item)).conflict,true);
+  const file=await (await request(source,route,sourceAdmin)).json();
+  assert.equal(file.tables.office_profile_recovery.length,3);
+  assert.deepEqual(JSON.parse(file.tables.office_agent_profiles.find(r=>r.team==="yt"&&r.agent===id).profile),blank);
+  destination.OFFICE_SETTINGS_IMPORT="1";
+  assert.equal((await request(destination,route,destinationAdmin,file)).status,200);
+  assert.deepEqual((await (await request(destination,route,destinationAdmin)).json()).tables,file.tables);
+});
