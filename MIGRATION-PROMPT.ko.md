@@ -17,7 +17,9 @@ https://github.com/ychanminyun/remax-yc-office-handoff
    Node.js 22.13 이상을 공식 배포처에서 확인해. 터미널을 프로젝트 루트에서 열고 다음 명령을 실행해.
    npm ci
    npx tsc --noEmit
-   node --test tests/attendance.test.mjs tests/direct-office.test.mjs tests/floor-placement.test.mjs tests/navigation.test.mjs tests/office-agent-runs.test.mjs tests/office-password-gate.test.mjs
+   npm audit --omit=dev
+   npm audit
+   npm run test:office
    npm run build
    npm run dev -- --host 127.0.0.1 --port 8090
    

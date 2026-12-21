@@ -8,7 +8,7 @@ YC Office는 세 사무실의 직원, 부서, 업무, 결재와 콘텐츠 일정
 
 1. ZIP을 풀고 그 폴더를 Codex 또는 Claude Code에서 엽니다. 에이전트에게 “README.md와 AGENTS.md를 읽고 이 폴더에서 YC Office를 먼저 로컬로 실행해. 검증 뒤 내 소유의 새 프로젝트에 배포하고, 개인 설정 백업과 Notion 일정을 복원해 줘”라고 요청하세요.
 2. Node.js 22.13 이상으로 `npm ci` 다음 `npm run dev -- --host 127.0.0.1 --port 8090`을 실행합니다. [로컬 로그인](http://127.0.0.1:8090/login)에서 관리자 사무실을 선택하고 로컬용 비밀번호를 정합니다.
-3. `npx tsc --noEmit`, `node --test tests/*.test.mjs`, `npm run build`를 실행합니다. [와이어프레임](http://127.0.0.1:8090/wireframes/)은 화면 구조를 설명합니다. 기능 검증은 로그인한 실제 화면에서 진행합니다.
+3. `npx tsc --noEmit`, `npm audit --omit=dev`, `npm audit`, `npm run test:office`, `npm run build`를 실행합니다. [와이어프레임](http://127.0.0.1:8090/wireframes/)은 화면 구조를 설명합니다. 기능 검증은 로그인한 실제 화면에서 진행합니다.
 4. [새 사이트 배포와 데이터 이전](docs/deployment.md)을 따라 본인 프로젝트를 배포하고, 비공개 설정 JSON을 복원하고, Notion을 연결합니다.
 5. [Bridge 설치와 검증](docs/bridge.md)에 따라 관리자 PC가 Windows여도 GitHub Actions로 두 설치 파일과 서명된 피드를 자동 배포하고 Mac과 Windows에서 실행을 확인합니다.
 
