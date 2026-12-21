@@ -1,9 +1,9 @@
 "use client";
 import {useEffect,useState} from "react";
-import releases from "./bridge-downloads.json";
+import bundled from "./bridge-downloads.json";
 import "./bridge-download.css";
 
-type OS=keyof typeof releases;
+type OS=keyof typeof bundled;
 type Device=OS|"mobile"|"unknown";
 const platforms:OS[]=["macOS","Windows"];
 const base="/downloads/bridge/";
@@ -20,7 +20,7 @@ function detect():Device{
  return "unknown";
 }
 
-function InstallGuide({os}:{os:OS}){
+function InstallGuide({os,releases}:{os:OS;releases:typeof bundled}){
  const mac=os==="macOS";
  const pkg=releases[os];
  const [check,setCheck]=useState<"ready"|"checking"|"match"|"invalid"|"error">("ready");
@@ -76,13 +76,28 @@ function InstallGuide({os}:{os:OS}){
 }
 
 export function BridgeDownload(){
+ const [{releases,version},setRelease]=useState({releases:bundled,version:bundled.macOS.file.split("-").pop()?.replace(".pkg","")});
+ const [failed,setFailed]=useState(false);
+ useEffect(()=>{
+   fetch(base+"manifest.json",{cache:"no-store"}).then(async res=>{
+     if(!res.ok)throw Error();
+     const data=await res.json();
+     if(!data)return;
+     if(data.origin!==location.origin||!/^\d+\.\d+\.\d+$/.test(data.version))throw Error();
+     for(const os of platforms){
+       const pkg=data.downloads[os];
+       if(pkg.file!=="YC-Office-Bridge-"+data.version+(os==="macOS"?".pkg":".exe")||!Number.isSafeInteger(pkg.size)||pkg.size<=0||!/^[a-f0-9]{64}$/.test(pkg.sha256))throw Error();
+     }
+     setRelease({releases:data.downloads,version:data.version});
+   }).catch(()=>setFailed(true));
+ },[]);
  const [device,setDevice]=useState<Device>("unknown");
  useEffect(()=>setDevice(detect()),[]);
  const detected=device==="macOS"||device==="Windows"?device:null;
- if (!platforms.every(os => releases[os].size > 0 && /^[a-f0-9]{64}$/.test(releases[os].sha256))) {
+ if (failed || !platforms.every(os => releases[os].size > 0 && /^[a-f0-9]{64}$/.test(releases[os].sha256))) {
    return <section className="panel yc-download" aria-label="YC Office Bridge">
      <header className="panel-head"><h2>YC Office Bridge</h2></header>
-     <div className="panel-body"><p>관리자가 이 사이트용 설치 파일을 등록하면 여기에 다운로드가 표시됩니다.</p></div>
+     <div className="panel-body"><p>{failed?"이 사이트용 설치 파일을 확인할 수 없습니다. 관리자에게 배포 주소와 버전 확인을 요청하세요.":"관리자가 이 사이트용 설치 파일을 등록하면 여기에 다운로드가 표시됩니다."}</p></div>
    </section>;
  }
  function link(os:OS,primary:boolean){
@@ -94,7 +109,7 @@ export function BridgeDownload(){
    </a>;
  }
  return <section className="panel yc-download" aria-label="YC Office Bridge 다운로드">
-  <header className="panel-head"><h2>YC Office Bridge <small>서비스 v0.9.1</small></h2>
+  <header className="panel-head"><h2>YC Office Bridge <small>서비스 v{version}</small></h2>
    {detected&&<span>{detected} 감지됨</span>}</header>
   <div className="panel-body">
    <div className="yc-download-top">
@@ -117,7 +132,7 @@ export function BridgeDownload(){
    <div className="yc-guides">
     <strong>설치할 때 보안 경고가 뜨나요?</strong>
     <p>아직 서명되지 않은 사내 설치 파일입니다. 악성 코드, 파일 손상 또는 위협이 감지되면 실행하지 말고 관리자에게 알려 주세요.</p>
-    {(detected==="Windows"?[...platforms].reverse():platforms).map(os=><InstallGuide key={os} os={os}/>)}
+    {(detected==="Windows"?[...platforms].reverse():platforms).map(os=><InstallGuide releases={releases} key={os} os={os}/>)}
    </div>
    <p>0.6 버전 사용자는 이번에 한 번만 설치하세요. 이후에는 6시간마다 업데이트를 확인합니다.</p>
    <details><summary>{detected?"다른 컴퓨터용 다운로드 및 설치 안내":"지원 환경 및 설치 안내"}</summary>

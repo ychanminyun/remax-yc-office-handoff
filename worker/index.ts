@@ -1,3 +1,4 @@
+import {distribution} from "./bridge-distribution";
 import type {D1Database,R2Bucket} from "@cloudflare/workers-types";
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
@@ -17,6 +18,7 @@ import { CHARACTER_ART_PATH } from "../workspace/office-character";
 import { guardRequest, handleAuthRoute, type AuthEnv } from "./auth";
 
 interface Env extends PublishEnv, AuthEnv, NotionShortsEnv, NotionUploadEnv {
+  BRIDGE_PUBLIC_REPO?: string;
   ASSETS: {fetch(request:Request):Promise<Response>};
   DB: D1Database;
   BUCKET?: R2Bucket;
@@ -58,6 +60,8 @@ const worker = {
   },
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    const download = await distribution(request,env.BRIDGE_PUBLIC_REPO);
+    if(download)return download;
     if (url.pathname.startsWith(CHARACTER_ART_PATH)) return characterArtResponse(url.pathname, request.method);
 
     // Only an intentional document visit starts a new sign-in. Never log out on a prefetch.

@@ -34,8 +34,10 @@ https://github.com/ychanminyun/remax-yc-office-handoff
    YouTube 콘텐츠 일정은 원래 Notion 데이터베이스를 읽는 새 연결로 이어가. 나에게 관리자 공유를 받은 원본 Notion DB와 페이지 링크를 확인하고 NOTION_UPLOAD_DATABASE 및 NOTION_UPLOAD_SCHEDULE_URL을 새 배포에 설정해. 새 OAuth 연결 또는 해당 캘린더에 승인된 읽기 토큰을 설정한 뒤 동기화를 실행해. 관리자와 두 팀의 일정 화면에서 같은 일자·제목이 보이고 원본 링크가 올바르게 열리는지 확인해.
 
 5. Mac과 Windows의 Bridge를 배포하고 실제 앱으로 확인한다.
-   기존 사이트용 설치 파일은 원본 사이트 주소를 가리켜. 새 사이트 주소를 입력으로 사용해 docs/bridge.md의 새 서명 피드와 설치 파일을 만들어. 이 작업에 Mac 패키징 도구가 필요하므로, 내 컴퓨터가 Windows면 내 관리 Mac이나 승인된 macOS 빌드 환경에서 설치 파일을 만들고, Windows에서도 생성된 EXE를 직접 설치해 확인해. 새 사이트의 Mac PKG와 Windows EXE 링크, SHA-256 목록과 stable.json을 확인해.
-   
+   내가 Windows만 사용해도 docs/bridge.md의 GitHub Actions 방식으로 양쪽을 빌드하고 게시해. 내 소유의 공개 배포 전용 저장소에 검토된 bridge/ 및 .github/workflows/bridge.yml만 원래 구조로 올려. 원본 저장소를 수정하거나 handoff.yml 및 비공개 설정을 복사하지 마. 공개 대상과 계정, Actions 사용 가능 여부를 확인해. 회사 정책상 공개가 불가능하면 중단하고 알려줘.
+   새 사이트 서버에 BRIDGE_PUBLIC_REPO를 설정하고 배포해. 관리자 저장소에 BRIDGE_SITE_ORIGIN을 새 사이트의 정확한 HTTPS 주소로 설정해. 최초에만 node bridge/set-key.mjs OWNER/REPO로 BRIDGE_KEY를 비공개 등록해. 기존 키를 재생성하지 마. 키 백업 위치를 설명하고 키 내용은 출력하지 마.
+   YC Office Bridge 워크플로를 먼저 게시 없이 검사하고 통과하면 main에서 publish=true로 실행해. GitHub macOS 실행기가 PKG와 Windows x64·ARM64 공용 EXE를 만들고 bridge-dist에 배포하는지 확인해. 새 사이트의 /downloads/bridge/manifest.json 주소와 버전, 두 설치 파일의 실제 다운로드와 크기, SHA256SUMS.txt, stable.json 서명, 연결 화면을 검증해. 성공한 뒤 BRIDGE_AUTO_PUBLISH=true를 설정하고 향후 bridge/bump.mjs로 버전을 올리는 방법을 기록해. 운영체제 게시자 서명과 업데이트 서명은 구분해. 기존 사이트용 설치본은 새 사이트에서 다시 설치하도록 안내해.
+
    각 테스트 기기에서 localhost:37881 Bridge 상태와 서비스 버전을 확인해. 로그인은 각 사용자의 실제 Codex와 Claude Code 계정으로 하고, 두 AI가 서로 다른 직원 프로필의 설정대로 실행되는지 무해한 테스트 업무를 각각 보내 확인해. 두 직원에 서로 다른 매뉴얼·기억 한 줄과 권한을 넣어, 결과가 그 직원 설정을 반영하는지 확인해. 연결한 스킬·플러그인은 해당 기기에서 실제 사용 가능한지와 해당 직원에게 허용된 도구인지 각각 확인해. Mac이나 Windows에 접근할 수 없으면 그 기기의 테스트는 남은 항목으로 표시해.
 
 6. 나에게 운영 인수인계를 남긴다.
