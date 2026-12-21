@@ -7,20 +7,20 @@ permissions:
   contents: write
 jobs:
   import:
-    if: github.event.before == '706ffe0d9ed5d0ce0c76e140e7c69d1fa2fd5419'
+    if: github.event.before == '7cf490f871c3c7bc3c635cdbd356d5f0fb337b58'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Verify and unpack source
         run: |
           set -eu
-          curl -fsSL --retry 3 'https://github.com/ychanminyun/remax-yc-office-handoff/releases/download/v1.2.0/YC-Office-Handoff.zip' -o /tmp/site.zip
-          echo 'b0b470f4e955492a84a09490cea7343e2bc5800fe4a3beea59d32bac1e33aa08  /tmp/site.zip' | sha256sum -c -
+          curl -fsSL --retry 3 'https://github.com/ychanminyun/remax-yc-office-handoff/releases/download/v1.3.0/YC-Office-Handoff-v1.3.0.zip' -o /tmp/site.zip
+          echo '51483fac2574735ef1c149a621bddcdd32b3d1f17c27e10b167e6150efcac502  /tmp/site.zip' | sha256sum -c -
           unzip -q /tmp/site.zip -d /tmp/source
-          cp -a /tmp/source/YC-Office-Handoff/. ./
-          test -f MIGRATION-PROMPT.ko.md
+          rsync -a --exclude='.github/' /tmp/source/YC-Office-Handoff/ ./
+          test -f bridge/cloud.mjs
           git add -f .
           git config user.name 'YC Office'
           git config user.email 'yc-office@users.noreply.github.com'
-          git commit -m 'Sync local office profiles after login and preserve recovery records'
+          git commit -m 'Support cloud Bridge distribution and Windows administrator migration'
           git push origin HEAD:main
