@@ -6,7 +6,7 @@ import { easternDateTime, easternTimestamp } from "./attendance";
 import { inDemo, officeLocal } from "../demo-view";
 import { sharePreview } from "../share-preview";
 import type { OfficeConnection, OfficeEvent, OfficeJob } from "./office-management";
-import { officeTimestamp } from "./office-management";
+import { jobStatuses, officeTimestamp } from "./office-management";
 import { officeJobRestoreStatus, type LocalWorkRestore } from "./office-trash";
 import { archiveLocalItem } from "./office-trash-client";
 import { demoApprovalRequests } from "./demo-approval-requests";
@@ -52,6 +52,7 @@ export async function managementApi<T>(resource:Resource, query:Record<string,st
     officeLocal.setItem(key,JSON.stringify(next));
     return next as T;
   }
+  if (resource === "office-jobs" && query.waiting === "1") return { agents: [] } as T;
   if (resource === "office-lounge") return (await import("./demo-office-lounge")).demoLounge(query, data) as T;
   if (resource === "office-board-links") return (await import("./demo-board-links")).demoBoardLinks(query.team, data) as T;
   if (resource === "approval-requests") return demoApprovalRequests(query, data) as T;
@@ -120,22 +121,23 @@ export async function managementApi<T>(resource:Resource, query:Record<string,st
     return {ok:true} as T;
   }
   if (resource==="office-jobs") {
-    if (data.action==="status") {
+    if (data.action==="status" || data.action==="trash") {
       const job = row as OfficeJob;
-      const allowed = data.status === "canceled" ? ["queued","running","team_review","needs_input"] : ["queued","running"];
-      if (("bridge" in job && data.status!=="canceled") || !allowed.includes(job.status) || job.version !== data.version || data.status === "awaiting_approval") {
+      const status = data.action === "trash" ? "canceled" : data.status;
+      const allowed = data.action === "trash" ? Object.keys(jobStatuses).filter(key=>key !== "canceled") : status === "canceled" ? ["queued","running","team_review","needs_input"] : ["queued","running"];
+      if (("bridge" in job && status!=="canceled") || !allowed.includes(job.status) || job.version !== data.version || data.status === "awaiting_approval") {
         throw Error("다른 화면에서 이미 바뀌었어요. 최신 목록에서 다시 열어 주세요.");
       }
-      if (data.status === "canceled") {
+      if (status === "canceled") {
         const deadlines = JSON.parse(officeLocal.getItem(demoDeadlineKey) ?? "[]") as DemoDeadline[];
         const deadline = deadlines.find(item => item.id === job.id);
         const schedule = deadline ? `${job.agentName} · 기존 마감 ${officeTimestamp.format(deadline.dueAt)} (토론토)` : "";
         archiveLocalItem({kind:"task",team:job.team,title:deadline?.title ?? job.prompt,
           detail:[schedule,"업무 취소",job.assignment].filter(Boolean).join("\n")},
-          deadline ? {source:"office",id:job.id,version:job.version+1,status:job.status} : undefined);
+          {source:"office",id:job.id,version:job.version+1,status:job.status});
       }
-      next={...row,status:data.status,version:job.version+1,
-        closedAt:data.status==="completed" || data.status==="canceled"?now:null};
+      next={...row,status,version:job.version+1,
+        closedAt:status==="completed" || status==="canceled"?now:null};
     } else {
       const targets=data.targets as {id:string;name:string;assignment?:string}[];
       officeLocal.setItem(key,JSON.stringify([...items,...targets.map(target=>({id:crypto.randomUUID(),team:query.team,

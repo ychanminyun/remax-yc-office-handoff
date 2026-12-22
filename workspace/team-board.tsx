@@ -249,9 +249,9 @@ export function TeamOfficeBoard({ team, head, heroActions, controls, admin = fal
       if (task) byAgent.set(job.agent, (job.status === "running" ? "작업 중" : jobStatuses[job.status]) + " · " + task);
     }
     for(const j of activity?.items??[]){
-      if(!j.bridge||!j.closedAt||now-j.closedAt>16000)continue;
+      if(!j.bridge||!j.closedAt||j.status==="canceled"||now-j.closedAt>16000)continue;
       const lead=reviewer(rooms,j.agent);
-      for(const id of [j.agent,lead?.id])if(id&&!byAgent.has(id))byAgent.set(id,(j.status==="canceled"?"업무 취소":"업무 완료")+" · "+j.agentName);
+      for(const id of [j.agent,lead?.id])if(id&&!byAgent.has(id))byAgent.set(id,"업무 완료 · "+j.agentName);
     }
     return byAgent;
   }, [activeJobs,activity,rooms,now]);

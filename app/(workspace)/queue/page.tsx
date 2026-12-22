@@ -6,7 +6,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { recommendAgent, useOrg, type OrgTaskBrief } from "../../../workspace/org";
 import { Crumbs, StatusChip } from "../../../workspace/org-ui";
 import { PageHead, Panel, StatusBadge } from "../../../workspace/ui";
-import { CHANNEL_META, taskDisplayTitle, visibleTasks } from "../../../workspace/domain";
+import { useAuthMe } from "../../login/auth-client";
+import { archiveLocalItem, trashChanged } from "../../../workspace/office-trash-client";
+import { cancelScheduledTask, CHANNEL_META, taskDisplayTitle, visibleTasks } from "../../../workspace/domain";
 import { jobStatuses, officeTimestamp, type OfficeJob } from "../../../workspace/office-management";
 import { useOffice } from "../../../workspace/store";
 import { officeTabLabel, type OfficeId } from "../../../workspace/team-directory";
@@ -18,33 +20,65 @@ const EMPTY: Draft = { title: "", goal: "", due: "", source: "", output: "", sav
 
 type QueueOrder = "soon" | "latest";
 type JobPage = { items: OfficeJob[]; more: boolean };
-type QueueRow = { id: string; title: string; assigned: string; status: ReactNode; dueAt: number | null; note: string; held?: boolean };
+type QueueRow = { id: string; title: string; assigned: string; status: ReactNode; dueAt: number | null; note: string; held?: boolean; trash: () => void | Promise<void> };
 
-function ExecutionList({ org, name }: { org: ReturnType<typeof useOrg>["state"]; name: (id: string) => string }) {
+function ExecutionList({ org, name, team }: { org: ReturnType<typeof useOrg>["state"]; name: (id: string) => string; team: string }) {
   const router = useRouter();
-  const { state, me } = useOffice();
+  const { state, me, act, ready } = useOffice();
+  const { deleteTask } = useOrg();
+  const [moving,setMoving] = useState(false);
+  const [notice,setNotice] = useState("");
+  const admin = team === "all";
   const [order,setOrder] = useState<QueueOrder>("soon");
   const [pages,setPages] = useState<JobPage[]>([]);
   const [loadingMore,setLoadingMore] = useState(false);
   const [moreError,setMoreError] = useState("");
-  const query = {team:"all",queue:"1",order};
-  const {data,error} = useManagementData<JobPage>("office-jobs",query);
+  const query = {team,queue:"1",order};
+  const {data,error,refresh} = useManagementData<JobPage>("office-jobs",query);
   const jobs = new Map([...(data?.items ?? []),...pages.flatMap(page=>page.items)].map(item=>[item.id,item]));
   const rows: QueueRow[] = [
-    ...org.tasks.map(task=>({id:task.id,title:task.title,assigned:name(task.agentId),status:<StatusChip status={task.status}/>,
-      dueAt:queuedDeadline(task),note:task.reason ?? task.next,held:task.held})),
-    ...visibleTasks(state,me.id).filter(task=>task.status !== "CANCELED" && task.status !== "PUBLISHED").map(task=>{
+    ...(admin ? org.tasks : []).map(task=>({id:task.id,title:task.title,assigned:name(task.agentId),status:<StatusChip status={task.status}/>,
+      dueAt:queuedDeadline(task),note:task.reason ?? task.next,held:task.held,trash:()=>deleteTask(task.id)})),
+    ...(admin ? visibleTasks(state,me.id) : []).filter(task=>task.status !== "CANCELED" && task.status !== "PUBLISHED").map(task=>{
       const dueAt = Date.parse(task.dueAt);
       return {id:task.id,title:taskDisplayTitle(state,task),assigned:state.members.find(member=>member.id===task.assigneeId)?.name ?? "미배정",
-        status:<StatusBadge status={task.status}/>,dueAt:Number.isFinite(dueAt) ? dueAt : null,note:CHANNEL_META[task.channel].label};
+        status:<StatusBadge status={task.status}/>,dueAt:Number.isFinite(dueAt) ? dueAt : null,note:CHANNEL_META[task.channel].label,
+        trash: () => {
+          if (!ready) throw Error("캠페인 업무를 불러오는 중이에요.");
+          const result = act((current, actor, at) => cancelScheduledTask(current, actor, task.id, task.lockVersion, at, true));
+          if (!result.ok) throw Error(result.message);
+          archiveLocalItem({kind:"task",team:"hq",title:taskDisplayTitle(state,task),detail:CHANNEL_META[task.channel].label},
+            {source:"campaign",id:task.id,version:task.lockVersion + 1,status:task.status});
+        }};
     }),
     ...Array.from(jobs.values(),job=>({id:job.id,title:job.title || job.prompt,assigned:job.agentName,
       status:<span className={`badge tone-${job.status === "running" ? "work" : job.status === "awaiting_approval" ? "warn" : "neutral"}`}>{jobStatuses[job.status]}</span>,
-      dueAt:job.dueAt ?? null,note:officeTabLabel(job.team as OfficeId)})),
+      dueAt:job.dueAt ?? null,note:officeTabLabel(job.team as OfficeId),trash:async()=>{
+        await managementApi("office-jobs",{team:job.team},{action:"trash",id:job.id,version:job.version});
+      }})),
   ];
   rows.sort((a,b)=>Number(a.dueAt === null)-Number(b.dueAt === null)
     || (order === "latest" ? (b.dueAt ?? 0)-(a.dueAt ?? 0) : (a.dueAt ?? 0)-(b.dueAt ?? 0))
     || a.title.localeCompare(b.title,"ko") || a.id.localeCompare(b.id));
+
+  async function trash(item: QueueRow) {
+    setMoving(true);
+    setNotice("");
+    setMoreError("");
+    try {
+      await item.trash();
+      setPages([]);
+      await refresh();
+      window.dispatchEvent(new Event("yc-office-updated:office-jobs"));
+      window.dispatchEvent(new Event(trashChanged));
+      setNotice("업무를 휴지통으로 옮겼어요.");
+    } catch (cause) {
+      setMoreError(cause instanceof Error ? cause.message : "업무를 휴지통으로 옮기지 못했어요.");
+      await refresh();
+    } finally {
+      setMoving(false);
+    }
+  }
 
   async function more() {
     setLoadingMore(true);
@@ -57,40 +91,47 @@ function ExecutionList({ org, name }: { org: ReturnType<typeof useOrg>["state"];
     } finally { setLoadingMore(false); }
   }
   return <Panel title="실행 대기열" action={<div className="row">
-    <label>정렬 <select aria-label="업무 정렬" value={order} disabled={loadingMore} onChange={event=>{
+    <label>정렬 <select aria-label="업무 정렬" value={order} disabled={loadingMore || moving} onChange={event=>{
       setOrder(event.target.value as QueueOrder);setPages([]);setMoreError("");
     }}>
       <option value="soon">마감 빠른 순</option><option value="latest">마감 늦은 순</option>
     </select></label>
-    <Link href="/campaigns" className="btn-s sm">캠페인 흐름</Link>
+    {admin && <Link href="/campaigns" className="btn-s sm">캠페인 흐름</Link>}
   </div>}>
     {(error || moreError) && <p role="alert">{error || moreError}</p>}
+    {notice && <p role="status">{notice}</p>}
     <div className="tbl-wrap">
       <table className="org-table queue-table">
         <colgroup>
-          <col style={{width:"34%"}}/><col style={{width:"15%"}}/><col style={{width:"13%"}}/>
-          <col style={{width:"18%"}}/><col style={{width:"20%"}}/>
+          <col style={{width:"32%"}}/><col style={{width:"15%"}}/><col style={{width:"13%"}}/>
+          <col style={{width:"18%"}}/><col style={{width:"17%"}}/><col style={{width:"5%"}}/>
         </colgroup>
         <thead><tr>
           <th>업무</th><th>담당</th><th>상태</th>
-          <th aria-sort={order === "soon" ? "ascending" : "descending"}>마감 일시 (토론토)</th><th>다음 실행 · 대기 이유</th>
+          <th aria-sort={order === "soon" ? "ascending" : "descending"}>마감 일시 (토론토)</th><th>다음 실행 · 대기 이유</th><th scope="col">휴지통</th>
         </tr></thead>
         <tbody>{rows.map(item=>{
-          const href = `/tasks/${encodeURIComponent(item.id)}`;
+          const href = admin ? `/tasks/${encodeURIComponent(item.id)}` : "/team/tasks";
           return <tr key={item.id} className="queue-task-row" style={item.held ? {opacity:0.55} : undefined}
             onClick={event=>{
-              if (!(event.target instanceof Element) || event.target.closest("a") || window.getSelection()?.toString()) return;
+              if (!(event.target instanceof Element) || event.target.closest("a,button") || window.getSelection()?.toString()) return;
               router.push(href);
             }}>
             <td><Link href={href}>{item.title}</Link>{item.held && <span className="muted"> · 보류 중</span>}</td>
             <td>{item.assigned}</td><td>{item.status}</td>
             <td className="muted">{item.dueAt === null ? "—" : <time dateTime={new Date(item.dueAt).toISOString()}>{officeTimestamp.format(item.dueAt)}</time>}</td>
             <td className="muted">{item.note}</td>
+            <td><button type="button" className="btn-s sm" disabled={loadingMore || moving}
+              aria-label={item.title + " 휴지통으로 이동"} title="휴지통으로 이동" onClick={() => void trash(item)}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"/>
+              </svg>
+            </button></td>
           </tr>;
         })}</tbody>
       </table>
     </div>
-    {(pages.at(-1)?.more ?? data?.more) && <button type="button" className="btn-s" disabled={loadingMore} onClick={() => void more()}>
+    {(pages.at(-1)?.more ?? data?.more) && <button type="button" className="btn-s" disabled={loadingMore || moving} onClick={() => void more()}>
       {loadingMore ? "불러오는 중…" : "업무 더 보기"}
     </button>}
   </Panel>;
@@ -216,7 +257,7 @@ function Queue() {
         </Panel>
       )}
 
-      <ExecutionList org={org} name={name}/>
+      <ExecutionList org={org} name={name} team="all"/>
       <p className="note">
         캠페인 단위 작업(인스타그램 · 유튜브 롱폼 · 쇼츠)은 <Link href="/campaigns">캠페인</Link>과 <Link href="/office">역할별 작업함</Link>에서 이어서 관리해요.
       </p>
@@ -224,10 +265,21 @@ function Queue() {
   );
 }
 
-export default function QueuePage() {
+function TeamQueue() {
+  const session = useAuthMe();
+  const { state } = useOrg();
+  const team = session?.user?.teamId;
+  if (!team) return <p className="page" role="status">실행 대기열을 여는 중…</p>;
+  return <div className="page">
+    <PageHead title="업무 · 실행 대기열"><Link href="/team/tasks?new=1" className="btn-s primary">+ 새 업무 요청</Link></PageHead>
+    <ExecutionList org={state} name={id=>id} team={team}/>
+  </div>;
+}
+
+export default function QueuePage({ teamView = false }: { teamView?: boolean }) {
   return (
     <Suspense fallback={null}>
-      <Queue />
+      {teamView ? <TeamQueue/> : <Queue/>}
     </Suspense>
   );
 }

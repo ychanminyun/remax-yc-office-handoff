@@ -63,9 +63,9 @@ export function useTrashSync() {
   }, []);
 }
 
-export async function openTrash<T>(params: Record<string, string>, data?: { action: "purge" | "restore"; id: string }) {
+export async function openTrash<T>(params: Record<string, string>, data?: { action: "purge" | "restore"; id: string }, team?: string) {
   const id = data?.id ?? params.id;
-  const local = id ? read().find(item => item.id === id && item.restore && item.purgeAt > Date.now()) : undefined;
+  const local = id ? read().find(item => item.id === id && (!team || item.team === team) && item.restore && item.purgeAt > Date.now()) : undefined;
   if (local && !data) return local as T;
   if (local && data?.action === "purge") {
     removeLocalWork(local.id);
@@ -75,17 +75,17 @@ export async function openTrash<T>(params: Record<string, string>, data?: { acti
   return teamApi<T>("trash?" + new URLSearchParams(params), data);
 }
 
-export function localWorkRestore(id: string) {
-  return read().find(item => item.id === id && item.purgeAt > Date.now())?.restore;
+export function localWorkRestore(id: string, team?: string) {
+  return read().find(item => item.id === id && (!team || item.team === team) && item.purgeAt > Date.now())?.restore;
 }
 
 export function removeLocalWork(id: string) {
   write(read().filter(item => item.id !== id));
 }
 
-export async function listTrash(kind: string, offset: number): Promise<TrashList> {
+export async function listTrash(kind: string, offset: number, team?: string): Promise<TrashList> {
   const local = inDemo() || sharePreview ? [] : read().filter(item =>
-    item.restore && item.purgeAt > Date.now() && (kind === "all" || item.kind === kind));
+    item.restore && (!team || item.team === team) && item.purgeAt > Date.now() && (kind === "all" || item.kind === kind));
   if (!local.length) return openTrash<TrashList>({ kind, offset: String(offset) });
 
   // Merge browser-local calendar work with the shared trash before paging.

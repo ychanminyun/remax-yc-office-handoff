@@ -218,6 +218,7 @@ type Ctx = {
   editNote: (team: TeamId, id: string, text: string) => void;
   deleteNote: (team: TeamId, id: string) => void;
   deleteTask: (id: string, calendar?: { team: TeamId; timestamp: number }) => void;
+  restoreNote: (note: TeamNote) => void;
   restoreQueuedTask: (task: OrgTask) => void;
   addMessage: (team: TeamId, who: string, text: string) => void;
   requestLink: (from: TeamId, title: string) => void;
@@ -391,7 +392,7 @@ export function OrgProvider({ children }: { children: ReactNode }) {
   const deleteNote = useCallback((team: TeamId, id: string) => {
     const note = state.notes.find(item => item.id === id && item.team === team);
     if (!note) return;
-    archiveLocalItem({ kind: "memo", team, title: note.text, detail: note.text });
+    archiveLocalItem({ kind: "memo", team, title: note.text, detail: note.text }, { source: "note", note });
     setState(s => ({ ...s, notes: s.notes.filter(item => item.id !== id || item.team !== team) }));
   }, [state.notes]);
 
@@ -404,9 +405,19 @@ export function OrgProvider({ children }: { children: ReactNode }) {
     const due = calendar ? `기존 마감 ${officeTimestamp.format(calendar.timestamp)} (토론토)` : "";
     archiveLocalItem({ kind: "task", team: calendar?.team ?? "hq", title: task.title,
       detail: [agent(task.agentId)?.name, due, task.reason, task.next, task.brief?.goal].filter(Boolean).join("\n") },
-      calendar ? { source:"queue", task } : undefined);
+      { source:"queue", task });
     setState(s => ({ ...s, tasks: s.tasks.filter(item => item.id !== id) }));
   }, [agent, state.tasks]);
+
+  const restoreNote = useCallback((note: TeamNote) => {
+    if (!ready) throw Error("메모를 불러오는 중이에요. 다시 시도해 주세요.");
+    const saved = JSON.parse(officeLocal.getItem(KEY) ?? "null") as OrgState | null;
+    const current = saved?.v === 1 ? saved : state;
+    if (current.notes.some(item => item.id === note.id)) return;
+    const next = { ...current, notes: [note, ...current.notes] };
+    officeLocal.setItem(KEY, JSON.stringify(next));
+    setState(next);
+  }, [ready, state]);
 
   const restoreQueuedTask = useCallback((task: OrgTask) => {
     if (!ready) throw Error("업무 목록을 불러오는 중이에요. 다시 시도해 주세요.");
@@ -454,8 +465,8 @@ export function OrgProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<Ctx>(
-    () => ({ ready, state, agent, rename, reassign, toggleHold, addTask, rescheduleTask, editTaskSchedule, setPerm, setAccess, setConnection, reset, addNote, editNote, deleteNote, deleteTask, restoreQueuedTask, addMessage, requestLink, markSideDone, notifyAdmin }),
-    [ready, state, agent, rename, reassign, toggleHold, addTask, rescheduleTask, editTaskSchedule, setPerm, setAccess, setConnection, reset, addNote, editNote, deleteNote, deleteTask, restoreQueuedTask, addMessage, requestLink, markSideDone, notifyAdmin],
+    () => ({ ready, state, agent, rename, reassign, toggleHold, addTask, rescheduleTask, editTaskSchedule, setPerm, setAccess, setConnection, reset, addNote, editNote, deleteNote, deleteTask, restoreQueuedTask, restoreNote, addMessage, requestLink, markSideDone, notifyAdmin }),
+    [ready, state, agent, rename, reassign, toggleHold, addTask, rescheduleTask, editTaskSchedule, setPerm, setAccess, setConnection, reset, addNote, editNote, deleteNote, deleteTask, restoreQueuedTask, restoreNote, addMessage, requestLink, markSideDone, notifyAdmin],
   );
   return <OrgCtx.Provider value={value}>{children}</OrgCtx.Provider>;
 }

@@ -130,6 +130,14 @@ export async function officeManagement(route:string, req:Request, db:Database, a
     }
     if (!active && !resultsOnly && !queue && !jobId && !range) return invalid();
     if (route === "office-jobs") {
+      if (params.get("waiting") === "1") {
+        if (team === "all") return invalid();
+        const rows = await db.prepare(`SELECT idle.agent FROM office_queue_idle idle WHERE idle.team=?
+          AND NOT EXISTS(SELECT 1 FROM office_job_log j WHERE j.team=idle.team AND j.agent=idle.agent
+            AND (j.assigned_at>idle.at OR j.status IN ('queued','running','team_review','awaiting_approval','needs_input')))`)
+          .bind(team).all<{ agent: string }>();
+        return reply({ agents: rows.results.map(row => row.agent) });
+      }
       const offset=Number(params.get("offset") ?? "0");
       if (!Number.isSafeInteger(offset) || offset<0) return invalid();
       const agent=params.get("agent");
@@ -141,7 +149,7 @@ export async function officeManagement(route:string, req:Request, db:Database, a
       const order = queue
         ? "d.due_at IS NULL,d.due_at " + (params.get("order") === "latest" ? "DESC," : "ASC,")
         : "";
-      const board = params.get("board") === "1";
+      const board = params.get("board") === "1" || !actor.admin && (queue || Boolean(jobId));
       const tables = " FROM office_job_log j LEFT JOIN office_agent_runs a ON j.id=a.job_id LEFT JOIN office_job_deadlines d ON j.id=d.id"
         + " LEFT JOIN office_job_starts s ON j.id=s.job_id";
       const filter = " WHERE "+condition+(team==="all"?"":" AND j.team=?")+(agent?" AND j.agent=?":"")
@@ -173,6 +181,27 @@ export async function officeManagement(route:string, req:Request, db:Database, a
 
   if (route==="office-jobs") {
     if(input.action==="bridge")return bridgeJobs(db,team,actor,input);
+    if (input.action==="trash") {
+      if (!validTarget(input.id) || !Number.isSafeInteger(input.version)) return invalid();
+      const previous = await db.prepare("SELECT j.prompt,j.assignment,j.status,j.agent,s.title FROM office_job_log j LEFT JOIN office_job_deadlines s ON s.id=j.id WHERE j.id=? AND j.team=? AND j.version=? AND j.status<>'canceled' AND (?=1 OR NOT EXISTS(SELECT 1 FROM office_bridge_jobs b WHERE b.job_id=j.id AND b.owner<>?))")
+        .bind(input.id,team,input.version,Number(actor.admin),actor.key).first<{prompt:string;assignment:string;status:JobStatus;agent:string;title:string|null}>();
+      if (!previous) return conflict();
+      const record = trashRecordAt({kind:"task",team,title:previous.title ?? previous.prompt,detail:previous.assignment || previous.prompt},now);
+      record.id = canceledOfficeWorkId(input.id,input.version+1,previous.status);
+      const [updated] = await db.batch([
+        db.prepare("UPDATE office_job_log SET status='canceled',closed_at=?,version=version+1 WHERE id=? AND team=? AND version=? AND status<>'canceled' RETURNING id")
+          .bind(now,input.id,team,input.version),
+        insertTrash(db,[record],"changes()=1"),
+        db.prepare(`INSERT INTO office_queue_idle(team,agent,job_id,at) SELECT ?,?,?,? WHERE changes()=1
+          ON CONFLICT(team,agent) DO UPDATE SET job_id=excluded.job_id,at=excluded.at`).bind(team,previous.agent,input.id,now),
+        db.prepare(`UPDATE office_approval_requests SET status='rejected',decided_at=?,reviewed_by=?,reason='업무를 휴지통으로 이동'
+          WHERE status='pending' AND id IN (SELECT request_id FROM office_approval_routing WHERE job_id=?)
+          AND EXISTS (SELECT 1 FROM office_trash WHERE id=? AND deleted_at=?)`).bind(now,actor.name,input.id,record.id,now),
+        db.prepare(`UPDATE office_agent_runs SET lease='',lease_until=0 WHERE job_id=?
+          AND EXISTS (SELECT 1 FROM office_trash WHERE id=? AND deleted_at=?)`).bind(input.id,record.id,now)
+      ]) as {results?:unknown[]}[];
+      return updated.results?.length ? reply({ok:true}) : conflict();
+    }
     if (input.action==="status") {
       const editable = ["queued","running","completed","canceled"];
       if (typeof input.id!=="string" || !Number.isInteger(input.version) || !editable.includes(input.status)) return invalid();
@@ -195,7 +224,7 @@ export async function officeManagement(route:string, req:Request, db:Database, a
       const schedule = previous.dueAt === null ? "" : `${previous.agentName} · 기존 마감 ${officeTimestamp.format(previous.dueAt)} (토론토)`;
       const archived = trashRecordAt({kind:"task",team,title:previous.title ?? previous.prompt,
         detail:[schedule,"업무 취소",previous.assignment].filter(Boolean).join("\n")},now);
-      if (previous.dueAt !== null) archived.id = canceledOfficeWorkId(input.id,input.version+1,previous.status);
+      archived.id = canceledOfficeWorkId(input.id,input.version+1,previous.status);
       const [updated] = await db.batch([change, insertTrash(db, [archived], "changes()=1")]) as {results?:unknown[]}[];
       return updated.results?.length ? reply(updated.results[0]) : conflict();
     }
@@ -228,12 +257,12 @@ export async function officeManagement(route:string, req:Request, db:Database, a
     if (previous && !actor.admin && !previous.agent && previous.owner!==actor.key) return denied();
     if (input.action==="delete") {
       if (!hasId) return invalid();
-      const row = await db.prepare("SELECT service,provider,plugin FROM office_tools WHERE team=? AND id=? AND version=?")
-        .bind(team,input.id,input.version).first<{service:string;provider:string;plugin:string}>();
+      const row = await db.prepare("SELECT id,owner,owner_name,agent,agent_name,service,provider,plugin,state,access,version FROM office_tools WHERE team=? AND id=? AND version=?")
+        .bind(team,input.id,input.version).first<Omit<Extract<import("../workspace/office-trash").ServerRestore,{type:"tool"}>,"type">>();
       if (!row) return conflict();
       const statements = await db.batch([
         db.prepare("DELETE FROM office_tools WHERE team=? AND id=? AND version=? RETURNING id").bind(team,input.id,input.version),
-        insertTrash(db, [trashRecordAt({kind:"settings",team,title:row.service,detail:[row.provider,row.plugin].filter(Boolean).join(" · ")},now)], "changes()=1"),
+        insertTrash(db, [trashRecordAt({kind:"settings",team,title:row.service,detail:[row.provider,row.plugin].filter(Boolean).join(" · "),recovery:{type:"tool",...row}},now)], "changes()=1"),
       ]) as {results?:unknown[]}[];
       return statements[0].results?.length ? reply({ok:true}) : conflict();
     }
@@ -258,13 +287,13 @@ export async function officeManagement(route:string, req:Request, db:Database, a
     if (typeof input.id!=="string") return invalid();
     const where = "team=? AND id=? AND ((private=1 AND owner=?) OR (private=0 AND (?=1 OR owner=?)))";
     const scope = [team,input.id,actor.key,Number(actor.admin),actor.key];
-    const row = await db.prepare("SELECT title,starts_at AS startsAt,private FROM office_events WHERE " + where)
-      .bind(...scope).first<{title:string;startsAt:number;private:number}>();
+    const row = await db.prepare("SELECT id,owner,creator,title,starts_at AS startsAt,private FROM office_events WHERE " + where)
+      .bind(...scope).first<{id:string;owner:string;creator:string;title:string;startsAt:number;private:number}>();
     if (!row) return denied();
     const [removed] = await db.batch([
       db.prepare("DELETE FROM office_events WHERE " + where + " RETURNING id").bind(...scope),
       insertTrash(db, [trashRecordAt({kind:"calendar",team,title:row.title,
-        detail:easternDateTime(row.startsAt).replace("T"," ") + (row.private ? " · 개인 일정" : " · 공용 일정")},now)], "changes()=1"),
+        detail:easternDateTime(row.startsAt).replace("T"," ") + (row.private ? " · 개인 일정" : " · 공용 일정"),recovery:{type:"event",...row}},now)], "changes()=1"),
     ]) as {results?:unknown[]}[];
     return removed.results?.length ? reply({ok:true}) : denied();
   }

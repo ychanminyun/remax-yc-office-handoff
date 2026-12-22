@@ -312,8 +312,10 @@ export function ApprovalBox({ summary, team, rooms: allRooms, room: roomProp, on
                     보류
                   </button>
                   <button className="btn-s ghost" disabled={saving === i.id} onClick={() => {
-                    archiveLocalItem({ kind: "task", team, title: i.title, detail: ["제안 취소", i.body].join("\n") });
-                    set(i.id, { status: "canceled" });
+                    const canceledAt = Date.now();
+                    archiveLocalItem({ kind: "task", team, title: i.title, detail: ["제안 취소", i.body].join("\n") },
+                      { source: "approval-card", id: i.id, canceledAt });
+                    write(canonicalApprovalCardId(i.id), { ...entry(i.id), status: "canceled", since: canceledAt });
                   }}>
                     제안 취소
                   </button>

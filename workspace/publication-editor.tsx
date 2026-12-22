@@ -74,7 +74,7 @@ export function PubModal({ pubId, onClose, readOnly = false }: { pubId: string; 
                   if (!result.ok) return;
                   archiveLocalItem({
                     kind: "calendar", team: "hq", title: campaignName ?? "게시 일정", detail: formatDateTime(p.plannedAt),
-                  });
+                  }, { source: "publication", task: t.id, version: t.lockVersion + 1, plan: p.id });
                   onClose();
                 }}>일정 취소</button>
               </div>

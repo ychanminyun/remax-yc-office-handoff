@@ -30,7 +30,7 @@ import {
 } from "./floor-layout-store";
 import { waitForFloor, fetchFloor, floorPublishing, floorReady, localOnlyFloor, observeFloor, publishFloor } from "./publish-floor";
 import { officeLayout, sharedFloor, withLocalFloorContext } from "./office-floor-snapshot";
-import { teamRecord } from "./team-directory";
+import { officeInfo, teamRecord } from "./team-directory";
 import { bindFloorZoom } from "./floor-zoom.mjs";
 import type { OfficeApprovalSummary } from "./office-approval-summary";
 import { ApprovalBox, useApprovalItems, type ApprovalItem } from "./approvals";
@@ -116,9 +116,11 @@ export function useFloorRooms(team: TeamId) {
     void sync();
     const timer = window.setInterval(sync, 12000);
     window.addEventListener("focus", sync);
+    window.addEventListener("yc-office-updated:office-layout", sync);
     return () => {
       window.clearInterval(timer);
       window.removeEventListener("focus", sync);
+      window.removeEventListener("yc-office-updated:office-layout", sync);
     };
     // Synchronization uses the current saved state and team, not the render's snapshot.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1451,7 +1453,7 @@ function DeskCard({
   tint: string;
   roomName?: string;
   counts: OfficeJobCount[];
-  onEdit: () => void;
+  onEdit?: () => void;
   share?: {team:"yt"|"kr"; room:string};
 }) {
   const [sharing, setSharing] = useState(false);
@@ -1489,7 +1491,7 @@ function DeskCard({
           title={canShare ? contentOfficeNames[share.team === "yt" ? "kr" : "yt"] + (sharesWaitingNote ? "와 대기 메모 공유" : "와 현재 업무 공유") : "공유할 업무나 대기 메모 없음"}
           aria-label={a.name + "의 현재 업무를 캔버스에 추가"} disabled={!canShare || sharing}
           onClick={() => void shareWork()}>{sharing ? "공유 중…" : "캔버스에 추가"}</button>}
-        <EditAppearanceButton name={a.name} type="데스크" onClick={onEdit}/>
+        {onEdit && <EditAppearanceButton name={a.name} type="데스크" onClick={onEdit}/>}
       </div>
       {share && (!canShare || sharesWaitingNote) && <small className="muted">{sharesWaitingNote ? "대기 메모로 공유" : "공유할 업무나 대기 메모 없음"}</small>}
       {shareError && <p role="alert">{shareError}</p>}
@@ -1537,7 +1539,13 @@ function DeskBoard({
 
   return <div className="desk-sections">{displayed.map(room => {
     const lounge = room.kind === "lounge";
-    const desks = lounge ? idleOf(rooms) : room.agents.map(agent => ({ room, agent }));
+    const executive = room.kind === "meeting";
+    const executiveAgent: FloorAgent = {
+      id: `boss-${officeInfo(team).label}`, name: "대표", color: room.floor,
+      role: "업무 조율 · 최종 결재", status: roomStatus(room, rooms), log: "", last: "—", next: "—",
+    };
+    const desks = lounge ? idleOf(rooms) : (executive && room.agents.length === 0 ? [executiveAgent] : room.agents)
+      .map(agent => ({ room, agent }));
     return (
       <section className="desks" aria-label={`${room.name} 데스크`} key={room.id}>
         <div className="desks-room">
@@ -1553,7 +1561,7 @@ function DeskBoard({
           )}
         </p>}
 
-        {room.kind === "meeting" || room.kind === "shared" ? null : room.kind === "conference" ? (
+        {room.kind === "shared" ? null : room.kind === "conference" ? (
           <p className="muted">예약된 회의가 없어요. 여러 방이 함께 정할 일이 생기면 여기서 회의가 열려요.</p>
         ) : desks.length ? (
           <div className="desk-grid">
@@ -1565,8 +1573,9 @@ function DeskBoard({
                 tint={department.floor}
                 roomName={lounge ? department.name : undefined}
                 counts={(jobCounts ?? []).filter(job => job.agent === agent.id)}
-                share={!lounge && (team === "yt" || team === "kr") ? {team, room:department.id} : undefined}
-                onEdit={() => onEdit({ roomId: department.id, agentId: agent.id })}
+                share={!lounge && !executive && (team === "yt" || team === "kr") ? {team, room:department.id} : undefined}
+                onEdit={agent === executiveAgent ? (onOpen ? () => onOpen("ceo") : undefined)
+                  : () => onEdit({ roomId: department.id, agentId: agent.id })}
               />
             ))}
           </div>
@@ -1582,7 +1591,15 @@ function DeskBoard({
 
 // 평면도 + 버튼 + 데스크 + 직원 · 부서 관리 창을 한 곳에서 쓰는 상태
 export function useTeamOffice(team: TeamId) {
-  const [rooms, saveRooms, layoutHistory, connection] = useFloorRooms(team);
+  const [savedRooms, saveRooms, layoutHistory, connection] = useFloorRooms(team);
+  const { data: waiting } = useManagementData<{ agents: string[] }>("office-jobs", { team, waiting: "1" });
+  const rooms = useMemo(() => {
+    if (!waiting?.agents.length) return savedRooms;
+    const idle = new Set(waiting.agents);
+    return savedRooms.map(room => ({ ...room, agents: room.agents.map(agent => idle.has(agent.id)
+      ? { ...agent, status: "idle" as const, log: "", next: "새 업무 대기" }
+      : agent) }));
+  }, [savedRooms, waiting]);
   const [layoutError, setLayoutError] = useState("");
 
   function saveLayout(rooms: Room[] | null, history: LayoutHistory) {

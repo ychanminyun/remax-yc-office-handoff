@@ -46,10 +46,12 @@ export function loginDestination(id:FloorId,next:string|null) {
   const url = new URL(next,"https://office.invalid");
   const path = url.pathname;
   if (path !== next.split(/[?#]/)[0] || /%2f|%5c/i.test(path)) return fallback;
-  const teamPage = /^\/team(?:\/(?:tasks|approvals|cowork|detail|log|prompts|assets|schedule|office\/(?:staff|depts|calendar|results|ceo|lounge|connect|profile)))?$/.test(path);
+  const teamPage = /^\/team(?:\/(?:tasks|queue|trash|approvals|cowork|detail|log|prompts|assets|schedule|office\/(?:staff|depts|calendar|results|ceo|lounge|connect|profile)))?$/.test(path);
   if (id === "hq") {
     if (teamPage || (path === "/" && url.searchParams.has("add"))) return next;
     if (/^\/(?:hq|teams|settings|queue|reviews|activity|access|assets|calendar|campaigns|canvas|chief|connections|live|office|prompts|trash|(?:campaigns|tasks|office)\/[^/]+|agents\/[^/]+(?:\/detail)?|office\/pages\/(?:staff|depts|calendar|results|ceo|lounge|connect|profile))$/.test(path)) return next;
+  } else if (path === "/queue" || path === "/trash") {
+    return "/team" + path + url.search;
   } else if (teamPage && url.searchParams.getAll("as").every(team => team === id)) {
     if (path !== "/team/cowork" || isContentTeam(id)) return next;
   }

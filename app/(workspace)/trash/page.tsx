@@ -4,25 +4,27 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuthMe } from "../../login/auth-client";
 import { trashLabels, trashPageSize, type TrashItem, type TrashKind, type TrashList } from "../../../workspace/office-trash";
 import { listTrash, localWorkRestore, openTrash, removeLocalWork, trashChanged } from "../../../workspace/office-trash-client";
-import { restoreScheduledTask } from "../../../workspace/domain";
+import { restoreLocalApproval } from "../../../workspace/approval-card-storage";
+import { restorePublication, restoreScheduledTask } from "../../../workspace/domain";
 import { officeTimestamp } from "../../../workspace/office-management";
 import { useOrg } from "../../../workspace/org";
 import { useOffice } from "../../../workspace/store";
 import { officeTabLabel, type OfficeId } from "../../../workspace/team-directory";
-import { PageHead, Panel, Restricted } from "../../../workspace/ui";
+import { PageHead, Panel } from "../../../workspace/ui";
 import { restoreDemoCalendarWork } from "../../../workspace/use-office-management";
 import "./trash.css";
 
-export default function TrashPage() {
+export default function TrashPage({ teamView = false }: { teamView?: boolean }) {
   const session = useAuthMe();
   if (!session) return <div className="page" role="status">휴지통을 여는 중…</div>;
-  if (session.user?.role !== "admin" && session.demo !== "admin") return <Restricted what="휴지통"/>;
-  return <TrashBin/>;
+  const admin = session.user?.role === "admin" || session.demo === "admin";
+  if (!session.user && !admin) return null;
+  return <TrashBin team={teamView && !admin ? session.user?.teamId : undefined}/>;
 }
 
-function TrashBin() {
+function TrashBin({ team }: { team?: string }) {
   const { ready: calendarReady, act } = useOffice();
-  const { ready: queueReady, restoreQueuedTask } = useOrg();
+  const { ready: queueReady, restoreQueuedTask, restoreNote } = useOrg();
   const [kind, setKind] = useState<TrashKind | "all">("all");
   const [page, setPage] = useState(0);
   const [list, setList] = useState<TrashList>();
@@ -33,11 +35,11 @@ function TrashBin() {
   const [notice, setNotice] = useState("");
   const refresh = useCallback(async () => {
     try {
-      const next = await listTrash(kind,page * trashPageSize);
+      const next = await listTrash(kind,page * trashPageSize,team);
       if (page > 0 && !next.items.length) setPage(page - 1);
       setList(next);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "휴지통을 불러오지 못했어요."); }
-  }, [kind, page]);
+  }, [kind, page, team]);
 
   useEffect(() => {
     void refresh();
@@ -54,7 +56,7 @@ function TrashBin() {
     setConfirm("");
     setError("");
     if (opened?.id === id) { setOpened(undefined); return; }
-    try { setOpened(await openTrash<TrashItem>({ id })); }
+    try { setOpened(await openTrash<TrashItem>({ id }, undefined, team)); }
     catch (cause) { setError(cause instanceof Error ? cause.message : "항목을 열지 못했어요."); }
   }
 
@@ -64,19 +66,29 @@ function TrashBin() {
     setNotice("");
     setError("");
     try {
-      const local = action === "restore" ? localWorkRestore(id) : undefined;
+      const local = action === "restore" ? localWorkRestore(id,team) : undefined;
       if (local) {
         if (local.source === "campaign") {
           const result = act((state, actor, at) => restoreScheduledTask(state, actor, local.id, local.version, local.status, at));
           if (!result.ok) throw Error(result.message);
         } else if (local.source === "queue") {
           restoreQueuedTask(local.task);
-        } else {
+        } else if (local.source === "note") {
+          restoreNote(local.note);
+        } else if (local.source === "approval-card") {
+          restoreLocalApproval(local.id, local.canceledAt);
+        } else if (local.source === "publication") {
+          const result = act((state, actor, at) => restorePublication(state, actor, local.task, local.version, local.plan, at));
+          if (!result.ok) throw Error(result.message);
+        } else if (local.source === "office") {
           restoreDemoCalendarWork(local);
         }
         removeLocalWork(id);
       } else {
-        await openTrash({}, { action, id });
+        await openTrash({}, { action, id },team);
+      }
+      for (const resource of ["office-jobs", "office-calendar", "office-tools", "approval-requests", "office-layout", "attendance"]) {
+        window.dispatchEvent(new Event("yc-office-updated:" + resource));
       }
       setOpened(undefined);
       setConfirm("");
@@ -118,15 +130,16 @@ function TrashBin() {
             <div>
               <span className="badge">{trashLabels[item.kind]}</span>
               <h3>{item.title}</h3>
-              <p className="muted">{item.team ? officeTabLabel(item.team as OfficeId) : "공용 모음함"} · {item.kind!=="asset" && item.canRestore ? "취소" : "삭제"}{" "}
+              <p className="muted">{item.team ? officeTabLabel(item.team as OfficeId) : "공용 모음함"} · 삭제{" "}
                 <time dateTime={new Date(item.deletedAt).toISOString()}>{officeTimestamp.format(item.deletedAt)}</time>
                 {" · "}영구 삭제 예정 {officeTimestamp.format(item.purgeAt)}</p>
             </div>
             <div className="row">
               <button type="button" className="btn-s sm" aria-expanded={opened?.id === item.id}
                 onClick={() => void inspect(item.id)}>{opened?.id === item.id ? "내용 닫기" : "내용 보기"}</button>
-              {item.canRestore && <button type="button" className="btn-s sm" disabled={busy || !calendarReady || !queueReady}
-                onClick={() => void changeItem(item.id, "restore")}>{item.kind==="asset"?"자료 복구":"업무 되돌리기"}</button>}
+              <button type="button" className="btn-s sm" disabled={busy || !item.canRestore || (Boolean(localWorkRestore(item.id, team)) && (!calendarReady || !queueReady))}
+                title={item.canRestore ? undefined : "이 항목에는 복구할 원본이 저장되어 있지 않아요."}
+                onClick={() => void changeItem(item.id, "restore")}>복구</button>
               <button type="button" className="btn-s sm" disabled={busy} onClick={() => setConfirm(item.id)}>영구 삭제</button>
             </div>
           </div>

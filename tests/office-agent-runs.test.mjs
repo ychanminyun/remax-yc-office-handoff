@@ -15,6 +15,7 @@ const compiled = await build({
       'export { uploadCalendarContext, appendUploadCalendarContext } from "./workspace/upload-calendar-context.ts";',
       'export { calendarDays } from "./workspace/work-calendar.ts";',
       'export { runOfficeAgents } from "./worker/office-agent-runs.ts";',
+      'export { officeTrash, purgeExpiredTrash, insertTrash, trashRecordAt } from "./worker/office-trash.ts";',
       'export { managementSchema, officeManagement } from "./worker/office-management.ts";',
       'export { notionOAuthSchema } from "./worker/notion-calendar-oauth.ts";',
       'export { notionUploadCallback, notionUploads, notionUploadSchema, syncNotionUploads } from "./worker/notion-upload-calendar.ts";',
@@ -26,7 +27,7 @@ const compiled = await build({
   format: "esm",
   write: false,
 });
-const { uploadCalendarContext, appendUploadCalendarContext, calendarDays, sharedAssets, purgeSharedAssets, promptExpiry, managementSchema, notionShortsSchema, officeManagement, runNotionShorts, runOfficeAgents, officePrompts, promptSchema, ensurePromptRetention, notionUploadCallback, notionUploads, notionOAuthSchema, notionUploadSchema, syncNotionUploads } = await import(
+const { officeTrash, purgeExpiredTrash, insertTrash, trashRecordAt, uploadCalendarContext, appendUploadCalendarContext, calendarDays, sharedAssets, purgeSharedAssets, promptExpiry, managementSchema, notionShortsSchema, officeManagement, runNotionShorts, runOfficeAgents, officePrompts, promptSchema, ensurePromptRetention, notionUploadCallback, notionUploads, notionOAuthSchema, notionUploadSchema, syncNotionUploads } = await import(
   "data:text/javascript;base64," + Buffer.from(compiled.outputFiles[0].text).toString("base64")
 );
 
@@ -820,4 +821,78 @@ test("shared library supports cross-office upload, replace, download and three-m
   assert.equal((await send("hq",{action:"restore",id:privateId,version:2},adminQuery)).status,200);
   const oversized=new Request(base,{method:"POST",body:new FormData(),headers:{"Content-Length":String(26*1024*1024)}});
   assert.equal((await sharedAssets(oversized,db,bucket,"yt")).status,413);
+});
+
+async function trashFixture(t) {
+  const { db, sql } = database();
+  t.after(() => sql.close());
+  sql.exec([...promptSchema,
+    "CREATE TABLE office_shared_assets(id TEXT PRIMARY KEY, title TEXT, team TEXT, visibility TEXT, note TEXT, deleted_at INTEGER, purge_at INTEGER, version INTEGER, updated_at INTEGER)",
+    "INSERT INTO office_teams VALUES ('kr','{}','kr'),('hq','{}','yt')",
+  ].join(";\n"));
+  await ensurePromptRetention(db);
+  const bin = (actor, params = "", body) => officeTrash(new Request("https://office.test/trash" + params,
+    body ? { method: "POST", body: JSON.stringify(body) } : {}), db, actor.admin, actor.team, undefined, actor.key);
+  return { db, sql, bin };
+}
+
+test("queue trash is office-scoped, releases only free agents, restores undated work and purges at three months", async t => {
+  const { db, sql, bin } = await trashFixture(t);
+  const kr = { ...member, team: "kr" };
+  const actorIn = team => ({ ...member, team, admin: team === "hq" });
+  const queue = async (actor, query) => (await officeManagement("office-jobs",
+    new Request("https://office.test/office-jobs?team=" + actor.team + "&" + query), db, actor, env)).json();
+  const add = (id, team, agent, status) => sql.prepare("INSERT INTO office_job_log VALUES(?,?,?,?,?,?,?,?,?,NULL,1)")
+    .run(id,team,agent,"테스트 직원","테스트","테스트 업무","",status,Date.now() - 1000);
+  for (const team of ["hq","yt","kr"]) {
+    const actor = actorIn(team);
+    add("task-" + team,team,"qa-agent","running");
+    const move = (id, version) => officeManagement("office-jobs", new Request("https://office.test/office-jobs?team=" + team,
+      { method: "POST", body: JSON.stringify({action:"trash",id,version}) }), db, actor, env);
+    add("other-" + team,team,"qa-agent","queued");
+    assert.equal((await move("task-" + team,1)).status,200);
+    assert.equal((await move("task-" + team,1)).status,409);
+    assert.equal((await queue(actor,"queue=1")).items.some(item => item.id === "task-" + team),false);
+    assert.deepEqual((await queue(actor,"waiting=1")).agents,[]);
+    assert.equal((await move("other-" + team,1)).status,200);
+    assert.deepEqual((await queue(actor,"waiting=1")).agents,["qa-agent"]);
+    const list = await (await bin(actor,"?kind=task")).json();
+    const item = list.items.find(item => item.id === "office-job:task-" + team + ":2:queued");
+    assert.equal(item.purgeAt,promptExpiry(item.deletedAt));
+    if (team === "yt") assert.equal((await bin(kr,"?id=" + item.id)).status,404);
+    assert.equal((await bin(actor,"",{action:"restore",id:item.id})).status,200);
+    assert.equal((await queue(actor,"queue=1")).items[0].status,"queued");
+    assert.deepEqual((await queue(actor,"waiting=1")).agents,[]);
+  }
+  await purgeExpiredTrash(db,promptExpiry(Date.now()) + 1000);
+  assert.equal(sql.prepare("SELECT count(*) AS n FROM office_job_log WHERE status='canceled'").get().n,0);
+  assert.equal(sql.prepare("SELECT count(*) AS n FROM office_job_log").get().n,3);
+});
+
+test("trash restores full canvas, calendar, app settings, attendance, prompts, and assets with correct access", async t => {
+  const { db, sql, bin } = await trashFixture(t);
+  sql.exec("CREATE TABLE office_attendance(team TEXT,scope TEXT,target TEXT,slot TEXT,value TEXT,PRIMARY KEY(team,scope,target,slot))");
+  const now = Date.now();
+  const fixtures = [
+    {kind:"canvas",type:"canvas",table:"canvas_work",id:"item",recovery:{id:"item",revision:1,body:{revision:1,title:"캔버스",owner:"yt"}}},
+    {kind:"calendar",type:"event",table:"office_events",id:"item",recovery:{id:"item",startsAt:now,private:1,creator:"QA",owner:member.key}},
+    {kind:"settings",type:"attendance",table:"office_attendance",id:"item",recovery:{target:"item",scope:"agent",slot:"schedule",value:"{}"}},
+    {kind:"settings",type:"tool",table:"office_tools",id:"item",recovery:{id:"item",owner:member.key,owner_name:"QA",agent:"",agent_name:"",service:"Drive",provider:"local",plugin:"",state:"ready",access:"read",version:1}},
+  ];
+  for (const fixture of fixtures) {
+    const item = trashRecordAt({ kind:fixture.kind, team:"yt", title:"복구 테스트", detail:"설명", recovery: {type:fixture.type,...fixture.recovery} }, now);
+    await insertTrash(db,[item]).run();
+    const detail = await (await bin(member,"?id=" + item.id)).json();
+    assert.equal(detail.detail,"설명");
+    assert.equal(detail.recovery,undefined);
+    assert.equal((await bin({...member,team:"kr"},"",{action:"restore",id:item.id})).status,404);
+    if (["event","tool"].includes(fixture.type)) assert.equal((await bin({...member,key:"other"},"?id=" + item.id)).status,404);
+    assert.equal((await bin(member,"",{action:"restore",id:item.id})).status,200);
+    assert.equal(sql.prepare(`SELECT count(*) AS n FROM ${fixture.table}`).get().n,1);
+  }
+  sql.prepare("INSERT INTO office_prompt_library(id,title,format,body,version,updated_at,editor,team,trashed_at,purge_at) VALUES('prompt','문서','md','원본',1,?,'QA','yt',?,?)").run(now,now,promptExpiry(now));
+  const asset = crypto.randomUUID();
+  sql.prepare("INSERT INTO office_shared_assets VALUES (?,'자료','yt','shared','원본',?,?,1,?)").run(asset,now,promptExpiry(now),now);
+  for (const id of ["prompt:prompt","asset:" + asset]) assert.equal((await bin(member,"",{action:"restore",id})).status,200);
+  assert.deepEqual((await (await bin(member)).json()).items,[]);
 });

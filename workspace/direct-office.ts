@@ -60,6 +60,20 @@ export async function directOrder(team:string,prompt:string,targets:Target[],roo
     if(e.data.type==="yc-output"&&e.data.id===ticket)wait?.(e.data);
   };
   let ticket="";
+  let activeJob = "";
+  let checkingCanceled = false;
+  function checkCanceled() {
+    if (!activeJob || checkingCanceled || inDemo() || sharePreview) return;
+    const id = activeJob;
+    checkingCanceled = true;
+    void managementApi<{ items: BridgeJob[] }>("office-jobs", { team, id }).then(({ items }) => {
+      if (activeJob !== id || items.some(job => job.id === id && job.status !== "canceled")) return;
+      wait?.({ error: "업무가 휴지통으로 이동했어요." });
+      popup?.close();
+    }).catch(() => {}).finally(() => { checkingCanceled = false; });
+  }
+  window.addEventListener("yc-office-updated:office-jobs", checkCanceled);
+  const cancellationPoll = setInterval(checkCanceled, 2000);
   window.addEventListener("message",receive);
   const opened=Date.now();
   const timer=setInterval(()=>{
@@ -203,6 +217,7 @@ export async function directOrder(team:string,prompt:string,targets:Target[],roo
       const update=async(step:string,fields:Record<string,unknown>={})=>{
         jobs[i]=await save(step,{id:jobs[i].id,version:jobs[i].version,...fields});
       };
+      activeJob = jobs[i].id;
       const {web,appAccess}=await check(prepared[i]);
       if(web==="ask")throw Error("권한이 변경되었습니다. 다시 지시하세요.");
       if(popup.closed)throw Error("실행 창이 닫혔습니다.");
@@ -214,6 +229,7 @@ export async function directOrder(team:string,prompt:string,targets:Target[],roo
       const raw=await run(lead,JSON.stringify({request,draft:result}),true);
       const verdict=JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g,""));
       await update("review",{lead:lead.name,pass:verdict.pass,review:verdict.review});
+      activeJob = "";
     }
     return jobs;
   }catch(error){
@@ -223,6 +239,9 @@ export async function directOrder(team:string,prompt:string,targets:Target[],roo
       }
     throw error;
   }finally{
+    activeJob = "";
+    clearInterval(cancellationPoll);
+    window.removeEventListener("yc-office-updated:office-jobs", checkCanceled);
     clearInterval(timer);window.removeEventListener("message",receive);running=false;
     if(!popup.closed)popup.close();
   }

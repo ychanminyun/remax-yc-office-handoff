@@ -58,12 +58,14 @@ function Inner({ children }: { children: ReactNode }) {
     { href:"/team/office/depts",label:"부서 관리" },
     ...(!contentTeam ? [{ href: "/team/detail", label: "개요" }] : []),
     { href: "/team/tasks", label: "업무" },
+    { href: "/team/queue", label: "업무 · 실행 대기열" },
     { href: "/team/approvals", label: "결재함" },
     { href: "/team/schedule", label: "일정" },
     ...(!contentTeam ? [{ href: "/team/log", label: "활동 기록" }] : []),
     { href: "/team/office/connect", label: "연결 센터" },
     { href: "/team/prompts", label: "프롬프트 모음함" },
     { href: "/team/assets", label: "자료실" },
+    { href: "/team/trash", label: "휴지통" },
   ];
   const other = new URLSearchParams({as:team === "yt" ? "kr" : "yt"});
   for (const key of ["view","inbox","status","staffView","tab"]) {

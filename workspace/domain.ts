@@ -966,16 +966,19 @@ export function editScheduledTask(
   return done(s,undefined);
 }
 
-export function cancelScheduledTask(s0: State, actorId: string, taskId: string, version: number, now: string): Result<Task> {
+export function cancelScheduledTask(s0: State, actorId: string, taskId: string, version: number, now: string, fromQueue = false): Result<Task> {
   const manager = requireManager(s0, actorId);
   if ("ok" in manager) return manager;
   const task = s0.tasks.find(item => item.id === taskId && item.workspaceId === s0.workspace.id);
   if (!task) return fail(404,"작업을 찾을 수 없습니다.");
-  if (task.lockVersion !== version || !canChangeTaskSchedule(task.status)) return fail(409,"작업 상태가 변경됐어요. 최신 일정을 확인해 주세요.");
+  if (task.lockVersion !== version || (fromQueue ? task.status === "CANCELED" || task.status === "PUBLISHED" : !canChangeTaskSchedule(task.status))) {
+    return fail(409,"작업 상태가 변경됐어요. 최신 일정을 확인해 주세요.");
+  }
   const s = clone(s0);
   const updated = s.tasks.find(item => item.id === taskId)!;
   updated.status = "CANCELED";
   updated.lockVersion++;
+  cancelActivePlan(s, taskId, "업무 취소", now);
   for (const run of s.runs) {
     if (run.targetType === "task" && run.targetId === taskId && (run.status === "QUEUED" || run.status === "RUNNING")) {
       run.status = "CANCELED";
@@ -992,12 +995,18 @@ export function restoreScheduledTask(s0: State, actorId: string, id: string, ver
   if ("ok" in manager) return manager;
   const task = s0.tasks.find(item => item.id === id && item.workspaceId === s0.workspace.id);
   if (!task) return fail(404, "업무를 찾을 수 없어요.");
-  if (task.status !== "CANCELED" || task.lockVersion !== version || !canChangeTaskSchedule(status)) {
+  if (task.status !== "CANCELED" || task.lockVersion !== version || status === "CANCELED" || status === "PUBLISHED") {
     return fail(409, "업무가 이미 변경됐어요. 새로고침해 주세요.");
   }
   const s = clone(s0);
   const restored = s.tasks.find(item => item.id === id)!;
-  restored.status = status;
+  restored.status = status === "DRAFTING" ? "QUEUED" : status;
+  if (status === "PLANNED") {
+    const plan = s.publications.findLast(item => item.taskId === id && item.cancelReason === "업무 취소");
+    if (!plan) return fail(409, "기존 게시 일정을 찾을 수 없어요.");
+    plan.canceledAt = null;
+    plan.cancelReason = null;
+  }
   restored.lockVersion++;
   log(s, {kind:"human",id:actorId}, "task", id, "task.restored", "취소한 업무 복원", now);
   return done(s,undefined);
@@ -1054,6 +1063,23 @@ export function cancelPlan(s0: State, actorId: string, taskId: string, now: stri
   t.lockVersion += 1;
   log(s, { kind: "human", id: actorId }, "task", t.id, "plan.canceled", "게시 일정 취소 (승인 유지)", now);
   return done(s, undefined);
+}
+
+export function restorePublication(s0: State, actorId: string, id: string, version: number, planId: string, now: string): Result {
+  const manager = requireManager(s0, actorId);
+  if ("ok" in manager) return manager;
+  const s = clone(s0);
+  const task = s.tasks.find(item => item.id === id && item.workspaceId === s.workspace.id);
+  const plan = s.publications.find(item => item.id === planId && item.taskId === id);
+  if (!task || task.lockVersion !== version || task.status !== "APPROVED" || !plan?.canceledAt || activePlan(s,id)) {
+    return fail(409,"업무나 게시 일정이 이미 변경됐어요.");
+  }
+  task.status = "PLANNED";
+  task.lockVersion++;
+  plan.canceledAt = null;
+  plan.cancelReason = null;
+  log(s,{kind:"human",id:actorId},"task",id,"plan.restored","게시 일정 복구",now);
+  return done(s,undefined);
 }
 
 export function checkPublicationUrl(ch: Channel, url: string): string | null {

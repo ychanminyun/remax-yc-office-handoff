@@ -229,6 +229,7 @@ export async function canvasWork(
         team: current.owner,
         title: current.title,
         detail: workDetail(current),
+        recovery:{type:"canvas",id:current.id,revision:current.revision,body:current},
       },
       event.at,
     );

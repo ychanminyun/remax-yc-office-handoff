@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ideaLabels, loungeRunning, type IdeaDecision, type LoungeDetail, type LoungeList } from "./office-lounge";
 import { officeInfo } from "./team-directory";
-import { loungeRoom } from "./team-floor";
+import { DESK_LABEL, loungeRoom } from "./team-floor";
 import type { TeamOffice } from "./team-office";
 import { timeAgo, useOrg } from "./org";
 import { managementApi, useManagementData } from "./use-office-management";
@@ -28,7 +28,7 @@ function LoungeRoom({ office, visible }: { office: TeamOffice; visible: boolean 
   const { state: org } = useOrg();
   const { team } = office;
   const roster = office.visibleRooms.filter(room => room.kind === "desks").flatMap(room =>
-    room.agents.map(agent => ({ id:agent.id, name:agent.name, room:room.name })));
+    room.agents.map(agent => ({ id:agent.id, name:agent.name, room:room.name, status:agent.status })));
   const topics = topicsByOffice[team as keyof typeof topicsByOffice] ?? [];
   const [topic, setTopic] = useState("");
   const [members, setMembers] = useState(() => roster.slice(0,3).map(agent => agent.id));
@@ -123,7 +123,7 @@ function LoungeRoom({ office, visible }: { office: TeamOffice; visible: boolean 
               onClick={() => {
                 startId.current = null;
                 setMembers(selected.includes(agent.id) ? selected.filter(id => id !== agent.id) : [...selected, agent.id]);
-              }}>{agent.name} <span>{agent.room}</span></button>)}
+              }}>{agent.name} <span>{agent.room} · {DESK_LABEL[agent.status]}</span></button>)}
           </div>
           {selected.length > 0 && <label className="pxw-row">
             <span className="pxw-dim">에이전트가 말하는 횟수</span>

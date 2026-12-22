@@ -15,3 +15,12 @@ export function decodeApprovalStorage<T>(raw: string, fallback: T): T {
 export function readLocalApproval(id: string): LocalApprovalEntry {
   return decodeApprovalStorage(readApprovalStorage(canonicalApprovalCardId(id)), {});
 }
+
+export function restoreLocalApproval(id: string, canceledAt: number) {
+  const current = readLocalApproval(id);
+  if (current.status !== "canceled" || current.since !== canceledAt) {
+    throw Error("결재 카드 상태가 이미 변경됐어요.");
+  }
+  officeLocal.setItem(approvalCardStoragePrefix + canonicalApprovalCardId(id), JSON.stringify({ ...current, status: "pending", since: Date.now() }));
+  window.dispatchEvent(new Event("yc-approval-change"));
+}

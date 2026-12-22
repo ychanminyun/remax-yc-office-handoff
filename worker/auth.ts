@@ -96,6 +96,7 @@ export async function guardRequest(request: Request, env: AuthEnv): Promise<Resp
   // 팀 계정: 자기 팀 화면만. 관리자 화면 · API는 주소로 열어도 막아요.
   if (member.id.startsWith("team-") && path==="/team/cowork") return redirect("/team");
   if (path === "/team" && url.searchParams.has("as") && url.searchParams.get("as") !== member.id) return redirect("/team");
+  if (!isRsc && (path === "/queue" || path === "/trash")) return redirect("/team" + path + url.search);
   if (TEAM_PAGES.has(path) || path.startsWith("/team/")) return null;
   if (isApi) return Response.json({ error: "admin_only" }, { status: 403 });
   return redirect("/team?blocked=1");

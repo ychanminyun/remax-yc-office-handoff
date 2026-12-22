@@ -57,9 +57,10 @@ test("Bridge work loads current profiles, uses separate draft and review provide
     }};
   };
   const transitions=[];
-  globalThis.fixtureManagement=(resource,_query,data)=>{
+  globalThis.fixtureManagement=async (resource,_query,data)=>{
     if (resource==="execution-policy") return {effective:{approval:false,files:true,web:true}};
     if (resource==="office-access") return {grants:["apps"]};
+    if (resource==="office-jobs" && !data) return {items:[{id:"job",status:"running"}]};
     transitions.push(data.step);
     return {id:"job",version:transitions.length,status:({create:"queued",start:"running",draft:"team_review",review:"awaiting_approval"})[data.step]};
   };

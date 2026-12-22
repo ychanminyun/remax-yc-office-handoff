@@ -27,7 +27,7 @@ import { notionUploadCallback, notionUploads, notionUploadSchema, type NotionUpl
 import { canReadUploadCalendar } from "../workspace/notion-upload-types";
 import { notionOAuthSchema, oauthReturn } from "./notion-calendar-oauth";
 
-interface Statement {
+export interface Statement {
   bind(...values: (string | number)[]): Statement;
   first<T>(): Promise<T | null>;
   all<T>(): Promise<{results:T[]}>;
@@ -255,7 +255,7 @@ export async function teamRegistry(req:Request,env:Env) {
     return renameOffice(db,id,name);
   }
   if (route === "shared-assets") return sharedAssets(req,db,env.BUCKET,own);
-  if (route === "trash") return officeTrash(req, db, admin, own, env.BUCKET);
+  if (route === "trash") return officeTrash(req, db, admin, own, env.BUCKET, "key:" + member.keyId);
   if (route === "notion-shorts") return admin ? notionShorts(req,db,env) : reply({error:"관리자만 Notion 사전 작업을 설정할 수 있어요."},403);
   if (route === "notion-upload-calendar") {
     if (!admin && (req.method !== "GET" || !canReadUploadCalendar(own))) {
@@ -291,7 +291,7 @@ export async function teamRegistry(req:Request,env:Env) {
           const previous = await db.prepare("SELECT value FROM office_attendance WHERE " + where).bind(...target).first<{value:string}>();
           if (previous) writes.push(
             insertTrash(db, [trashRecordAt({ kind: "settings", team, title: "출퇴근 예약 삭제",
-              detail: change.scope + " · " + change.id + " · " + slot + "\n" + previous.value }, now)],
+              detail: change.scope + " · " + change.id + " · " + slot + "\n" + previous.value,recovery:{type:"attendance",scope:change.scope,target:change.id,slot,value:previous.value} }, now)],
             "EXISTS(SELECT 1 FROM office_attendance WHERE " + where + " AND value=?)", [...target, previous.value]),
             db.prepare("DELETE FROM office_attendance WHERE " + where + " AND value=?").bind(...target, previous.value),
           );

@@ -277,7 +277,8 @@ export const AgentLayer = memo(function AgentLayer({ scripts, activeWork, paused
       previousPositions = positions;
       previousWork = workRef.current;
       layoutChanged = false;
-      const occupied = [...obstacles];
+      const avatars = lives.filter(live => live.mode !== "pose" || live.legs[live.li].pose !== "leave").map(avatarBounds);
+      const occupied = [...obstacles, ...avatars];
       for (const live of lives) {
         const { id } = live.s;
         const label = labels.get(id);
@@ -294,7 +295,7 @@ export const AgentLayer = memo(function AgentLayer({ scripts, activeWork, paused
           live.pos.x >= box.left && live.pos.x <= box.left + box.width &&
           live.pos.y >= box.top && live.pos.y <= box.top + box.height) : undefined);
         const nearbyLeft = Math.max(0, live.pos.x - 240), nearbyTop = Math.max(0, live.pos.y - 165);
-        const bounds = room ?? {
+        const nearbyBounds = {
           left: nearbyLeft, top: nearbyTop,
           width: Math.min(floorWidth, live.pos.x + 240) - nearbyLeft,
           height: Math.min(floorHeight, live.pos.y + 165) - nearbyTop,
@@ -303,9 +304,11 @@ export const AgentLayer = memo(function AgentLayer({ scripts, activeWork, paused
         const topOfAvatar = live.pos.y - FRAME.pivot[1] * avatarScale;
         let labelScale = avatarScale;
         let slot: LabelBox | undefined;
-        const nearby = occupied.filter(box => labelsOverlap(bounds, box));
+        const options = (room ? [room, nearbyBounds] : [nearbyBounds]).flatMap(bounds =>
+          [1, .88, .76].map(factor => ({ bounds, factor })));
 
-        for (const factor of [1, .88, .76]) {
+        for (const { bounds, factor } of options) {
+          const nearby = occupied.filter(box => labelsOverlap(bounds, box));
           labelScale = avatarScale * factor;
           const width = size.width * labelScale, height = size.height * labelScale;
           const minX = bounds.left + 8, minY = bounds.top + 9;
@@ -343,7 +346,6 @@ export const AgentLayer = memo(function AgentLayer({ scripts, activeWork, paused
         label.style.transform = `translate3d(${slot.left}px, ${slot.top}px, 0) scale(${labelScale})`;
       }
 
-      occupied.push(...lives.filter(live => live.mode !== "pose" || live.legs[live.li].pose !== "leave").map(avatarBounds));
       for (const live of lives) {
         const bubble = bubbles.get(live.s.id);
         if (!bubble || !floorWidth) continue;
