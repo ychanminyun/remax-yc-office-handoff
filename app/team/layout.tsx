@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import "../../workspace/workspace.css";
 import "../../workspace/org.css";
 import "../../workspace/team-office.css";
@@ -14,7 +14,9 @@ export const metadata: Metadata = {
 export default function TeamLayout({ children }: { children: ReactNode }) {
   return (
     <OrgProvider>
-      <TeamShell>{children}</TeamShell>
+      <Suspense fallback={<p role="status">사무실을 불러오는 중입니다.</p>}>
+        <TeamShell>{children}</TeamShell>
+      </Suspense>
     </OrgProvider>
   );
 }

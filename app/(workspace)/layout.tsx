@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import "../../workspace/workspace.css";
 import "../../workspace/org.css";
 import { OfficeProvider } from "../../workspace/store";
@@ -15,7 +15,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   return (
     <OfficeProvider>
       <OrgProvider>
-        <Shell>{children}</Shell>
+        <Suspense fallback={<p role="status">사무실을 불러오는 중입니다.</p>}>
+          <Shell>{children}</Shell>
+        </Suspense>
       </OrgProvider>
     </OfficeProvider>
   );
