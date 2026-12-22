@@ -38,7 +38,7 @@ function Connections() {
           </Link>)}
         </nav>
         <ExecutionPolicyPanel key={team} team={team} scope="team"/>
-        {team !== "hq" && <TeamServicePolicy key={"services:"+team} team={team} admin/>}
+        <TeamServicePolicy key={"services:"+team} team={team} admin/>
       </div>}
 
       {tab === "requests" && <Panel title="연결 요청함">

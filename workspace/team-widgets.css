@@ -21,6 +21,8 @@
 }
 .team-office-card[data-selected="true"] { border-color: currentColor; box-shadow: inset 3px 0 #ff1200; }
 .team-office-card-title { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.team-office-name { color: inherit; }
+.team-office-name:hover { text-decoration: underline; }
 .team-office-card-title .team-shield {
   display: inline-flex; align-items: center; gap: 6px; width: auto;
   padding: 5px 8px; font-size: .78rem; font-weight: 700; box-shadow: none;

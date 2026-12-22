@@ -66,13 +66,6 @@ export async function syncLocalSettings(db:Database,team:string,raw:Record<strin
       else {Object.assign(room,{[k]:incoming[k]});changed=true;}
     }
   }else return invalid();
-  if(conflict){
-    const json=JSON.stringify(candidate);
-    const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(json));
-    const fingerprint=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,"0")).join("");
-    await db.prepare("INSERT OR IGNORE INTO office_profile_recovery(team,fingerprint,settings,created) VALUES(?,?,?,?)")
-      .bind(team,fingerprint,json,Date.now()).run();
-  }
   if(changed){
     const revision=crypto.randomUUID();
     const data=JSON.stringify(officeLayout(rooms));
@@ -80,5 +73,14 @@ export async function syncLocalSettings(db:Database,team:string,raw:Record<strin
       .bind(team,data,revision,floor.revision).first();
     if(!success)return retry();
   }
-  return response({changed:changed||inserted,conflict});
+  let archived=false;
+  if(conflict){
+    const json=JSON.stringify(candidate);
+    const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(json));
+    const fingerprint=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,"0")).join("");
+    const row=await db.prepare("INSERT OR IGNORE INTO office_profile_recovery(team,fingerprint,settings,created) VALUES(?,?,?,?) RETURNING fingerprint")
+      .bind(team,fingerprint,json,Date.now()).first();
+    archived=!!row;
+  }
+  return response({changed:changed||inserted,conflict,archived});
 }

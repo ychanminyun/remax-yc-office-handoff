@@ -7,7 +7,7 @@ test("local browser migration skips demos and empty staff, retries failures, cap
    b.onResolve({filter:/team-directory$|share-preview$|demo-view$/},a=>({path:a.path,namespace:"mock"}));
    b.onLoad({filter:/.*/,namespace:"mock"},()=>({contents:`export const teamApi=(...args)=>globalThis.requestLocal(...args),sharePreview=false,inDemo=()=>globalThis.demo,officeStorageKey=k=>k,officeLocal={getItem:key=>globalThis.storage[key]};`}));
  }}]});
- const {syncLocal}=await import("data:text/javascript;base64,"+Buffer.from(bundle.outputFiles[0].text).toString("base64"));
+ const {syncLocal,takeLocalSyncNotice}=await import("data:text/javascript;base64,"+Buffer.from(bundle.outputFiles[0].text).toString("base64"));
  globalThis.window={};
  const a={id:"a",name:"a",memory:"saved",plugins:[],ai:"claude"};
  const r={id:"room",name:"dept",rules:"review",agents:[a,{id:"old",name:"old"},{id:"b",name:"b"}]};
@@ -18,13 +18,16 @@ test("local browser migration skips demos and empty staff, retries failures, cap
    assert.ok(path.endsWith("team=yt"));
    if(retry){retry=false;throw Error("offline")}
    if(!item)return {rooms:[{agents:[a,{id:"b"}]}]};
-   calls.push(item);return {conflict:item.id==="old"};
+   calls.push(item);return {archived:item.id==="old"};
  };
  globalThis.demo=true;
  assert.equal(await syncLocal("yt"),0);
  globalThis.demo=false;
  await assert.rejects(syncLocal("yt"),/offline/);
  assert.deepEqual(await Promise.all([syncLocal("yt"),syncLocal("yt")]),[1,1]);
+ assert.equal(takeLocalSyncNotice(["yt"]),true);
+ await syncLocal("yt");
+ assert.equal(takeLocalSyncNotice(["yt"]),false);
  assert.deepEqual(calls.map(c=>c.id),["room","a","old"]);
  assert.equal(calls[1].context.memory,"saved");
  assert.equal(calls[1].ai,"claude");

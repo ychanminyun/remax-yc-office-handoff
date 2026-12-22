@@ -29,22 +29,37 @@ const compiled = await build({
 });
 const { directOrder } = await import("data:text/javascript;base64," + Buffer.from(compiled.outputFiles[0].text).toString("base64"));
 
-test("Bridge work loads current profiles, uses separate draft and review providers and scopes apps per employee", async () => {
+test("Bridge work loads current profiles, uses separate draft and review providers and scopes apps per employee", async t => {
   const rooms = [{name:"Design",rules:"check",memory:["context"],kind:"desks",agents:[
     {id:"worker",name:"Editor",role:"Draft",ai:"claude"},
     {id:"lead",name:"Lead",role:"Review",ai:"chatgpt",lead:true},
   ]}];
   const confirmed = [{...rooms[0],agents:rooms[0].agents.map(agent=>({...agent,ai:agent.id==="worker"?"chatgpt":"claude"}))}];
   globalThis.fixtureFloor=()=>({rooms:confirmed});
-  globalThis.fixtureProfile=async route=>({context:{
-    manual:"saved manual",memory:"saved memory",skills:["checklist"],plugins:route.endsWith("=worker")
-      ? [{name:"Notion",keywords:[],provider:"chatgpt"}] : [],
-  }});
+  let liveConnection = "ready";
+  let allowed = true;
+  t.mock.method(globalThis,"fetch",async input=>{
+    const url = new URL(input);
+    assert.equal(url.pathname,"/app-status");
+    assert.equal(url.searchParams.get("name"),"Notion");
+    return Response.json({state:liveConnection});
+  });
+  globalThis.fixtureProfile=async (route,data)=>{
+    if (route.startsWith("office-app-access?")) {
+      assert.equal(route,"office-app-access?team=yt");
+      assert.deepEqual(data,{agent:"worker",plugins:[{name:"Notion",nativeId:undefined}]});
+      if (!allowed) throw Error("office policy denied");
+      return {appAccess:{Notion:"read"}};
+    }
+    return {context:{
+      manual:"saved manual",memory:"saved memory",skills:["checklist"],plugins:route.endsWith("=worker")
+        ? [{name:"Notion",keywords:[],provider:"chatgpt"}] : [],
+    }};
+  };
   const transitions=[];
   globalThis.fixtureManagement=(resource,_query,data)=>{
     if (resource==="execution-policy") return {effective:{approval:false,files:true,web:true}};
     if (resource==="office-access") return {grants:["apps"]};
-    if (resource==="office-tools") return [{agent:"worker",provider:"codex",service:"Notion",state:"connected",access:"read"}];
     transitions.push(data.step);
     return {id:"job",version:transitions.length,status:({create:"queued",start:"running",draft:"team_review",review:"awaiting_approval"})[data.step]};
   };
@@ -62,6 +77,7 @@ test("Bridge work loads current profiles, uses separate draft and review provide
     browser.dispatchEvent(event);
   }
   globalThis.window=Object.assign(browser,{focus(){},open(){
+    popup.closed=false;
     queueMicrotask(()=>emit({type:"yc-ready",profileContext:true,web:true,apps:true,executionStart:true,providers:{codex:true,claude:true}}));
     return popup;
   }});
@@ -72,4 +88,10 @@ test("Bridge work loads current profiles, uses separate draft and review provide
   assert.ok(messages.every(message=>message.employee.manual==="saved manual"&&message.employee.memory==="saved memory"));
   assert.deepEqual(messages[0].appAccess,{Notion:"read"});
   assert.equal(messages[1].appAccess,undefined);
+  liveConnection = "missing";
+  await assert.rejects(directOrder("yt","Draft notes",[{id:"worker",name:"Editor"}],rooms), /Notion/);
+  allowed = false;
+  liveConnection = "ready";
+  await assert.rejects(directOrder("yt","Draft notes",[{id:"worker",name:"Editor"}],rooms), /office policy denied/);
+  assert.equal(messages.length,2,"blocked app calls never reach the Bridge");
 });

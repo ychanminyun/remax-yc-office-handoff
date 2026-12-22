@@ -10,16 +10,15 @@ import { teamApi } from "./team-directory";
 import { inDemo } from "../demo-view";
 import { sharePreview } from "../share-preview";
 import type {Room} from "./team-floor";
-import type {OfficeConnection} from "./office-management";
 import {fetchFloor} from "./publish-floor";
 import type {BridgeJob} from "./bridge-jobs";
+import {checkAppStatus} from "./app-connection-status";
 import {managementApi} from "./use-office-management";
 
 const bridge="http://127.0.0.1:37881";
 type Target={id:string;name:string;assignment?:string};
 type Provider = "codex" | "claude";
 type Ready = { profileContext?: boolean; web?: boolean; apps?: boolean; providers?: Record<Provider, boolean> };
-const bridgeApps = new Set(["Gmail","Google Drive","Notion","Google Calendar","Google Contacts","Slack","Figma","Dropbox","Canva","GitHub","Airtable","Linear"]);
 let running=false;
 
 export function reviewer(rooms:Room[],id:string){
@@ -169,21 +168,18 @@ export async function directOrder(team:string,prompt:string,targets:Target[],roo
       if (options?.draftOnly) return {web:false};
       const plugins = registeredPlugins(employee,task);
       if (plugins.length) {
-        if (!grants.includes("apps")) throw Error(employee.name+"의 연결 앱·플러그인 사용을 허용해 주세요.");
-        const records = await managementApi<OfficeConnection[]>("office-tools",{team});
-        const entries = plugins.map(plugin => {
-          const match = records.find(row => row.agent===employee.id && row.provider===providerFor(employee) &&
-            (row.plugin ? row.plugin===plugin.name || row.plugin===plugin.nativeId : row.service===plugin.name) &&
-            row.state==="connected" && row.access!=="none");
-          if (!match) throw Error(employee.name+"의 "+plugin.name+" 연결 및 권한을 확인해 주세요.");
-          return [match.service,match.access] as const;
-        });
-        if (providerFor(employee)!=="codex"||!capabilities.apps||entries.some(([name])=>!bridgeApps.has(name))) {
+        if(providerFor(employee)!=="codex" || !capabilities.apps) {
           throw Error("이 플러그인의 자동 실행을 Bridge에서 지원하지 않습니다. 직원 프로필의 데스크톱 AI에서 계속해 주세요.");
         }
         if (reference) throw Error("연결 앱 업무에는 선택한 로컬 파일을 함께 전달할 수 없어요.");
-        const appAccess: Record<string,"read"|"write"> = {};
-        for (const [name,access] of entries) appAccess[name] = access==="write" && appAccess[name]!=="read" ? "write" : "read";
+        const {appAccess} = await teamApi<{appAccess:Record<string,"read"|"write">}>(
+          "office-app-access?" + new URLSearchParams({team}),
+          {agent:employee.id, plugins:plugins.map(({name,nativeId}) => ({name,nativeId}))}
+        );
+        const states = await Promise.all(Object.keys(appAccess).map(async name => ({name,state:await checkAppStatus(name)})));
+        const unavailable = states.find(app => app.state !== "ready");
+        if (unavailable) throw Error(employee.name+" · "+unavailable.name+
+          (unavailable.state==="unknown" ? "의 실제 연결 상태를 확인할 수 없어요." : "을 Codex에서 연결하고 사용할 수 있는지 확인해 주세요."));
         return {web:false,appAccess};
       }
       const missing=offlineTool(task);

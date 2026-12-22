@@ -1,14 +1,16 @@
 "use client";
+import { inDemo } from "../demo-view";
 import { OfficePassword } from "./office-password";
 import {BridgeDownload} from "./bridge-download";
 import {AccessPanel} from "./access-panel";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { accessLevels, connectionStatuses, officeTimestamp, type OfficeConnection } from "./office-management";
 import { managementApi, useManagementData } from "./use-office-management";
 import { useFloorRooms } from "./team-office";
-import { officeInfo, SERVICES, refreshDirectory, teamApi, useDirectory, type OfficeId, type Permission } from "./team-directory";
+import { officeInfo, teamApi, useDirectory, type OfficeId } from "./team-directory";
 import "./office-management.css";
+import { SERVICES, servicePermission, type Permission, type ServicePermissions } from "./service-permissions";
 import { PersonalAI } from "./personal-ai";
 
 const providers={claude:"Claude Cowork",codex:"ChatGPT Codex",web:"웹 서비스"} as const;
@@ -36,7 +38,7 @@ export function ConnectionManager({ admin=false, team }: {admin?:boolean;team?:O
     {admin && <ExecutionPolicyPanel key={"team-execution:"+picked} team={picked} scope="team"/>}
     <BridgeDownload/>
     <ConnectionOffice key={picked} team={picked}/>
-    {picked!=="hq" && <TeamServicePolicy key={"policy:"+picked} team={picked} admin={admin}/>}
+    <TeamServicePolicy key={"policy:"+picked} team={picked} admin={admin}/>
   </div>;
 }
 
@@ -132,31 +134,46 @@ function ConnectionOffice({team}:{team:OfficeId}) {
 }
 
 export function TeamServicePolicy({team,admin}:{team:OfficeId;admin:boolean}) {
-  const directory=useDirectory();
-  const record=directory.find(item=>item.id===team);
-  const [draft,setDraft]=useState<Partial<Record<keyof typeof SERVICES,Permission>>|null>(null);
+  const [saved,setSaved]=useState<ServicePermissions|null>(null);
+  const [draft,setDraft]=useState<ServicePermissions>({});
   const [message,setMessage]=useState("");
   const [busy,setBusy]=useState(false);
+  useEffect(()=>{
+    let active=true;
+    teamApi<ServicePermissions>("permissions?"+new URLSearchParams({team}))
+      .then(data=>{if(active)setSaved(data);})
+      .catch(()=>{if(active)setMessage("팀 권한을 불러오지 못했어요.");});
+    return ()=>{active=false;};
+  },[team]);
+  const demo=inDemo();
   return <section className="panel" aria-label="팀 서비스 허용 범위">
-    <header className="panel-head"><h2>팀 서비스 허용 범위</h2></header>
+    <header className="panel-head"><h2>{officeInfo(team).label} · 앱 연동 권한</h2></header>
     <form className="panel-body stack" onSubmit={async e=>{
       e.preventDefault();
-      if(!admin||!draft||busy) return;
+      if(!admin||!saved||busy||demo||!Object.keys(draft).length) return;
       setBusy(true);setMessage("");
-      try {await teamApi("permissions",{id:team,permissions:draft});await refreshDirectory();setDraft(null);setMessage("팀 권한을 저장했어요.");}
-      catch(error){setMessage(error instanceof Error?error.message:"팀 권한을 저장하지 못했어요.");}
-      finally{setBusy(false);}
+      try {
+        const result = await teamApi<{permissions:ServicePermissions}>("permissions",{id:team,permissions:draft});
+        setSaved(result.permissions);
+        setDraft({});setMessage("팀 권한을 저장했어요.");
+      } catch(error) {
+        setMessage(error instanceof Error?error.message:"팀 권한을 저장하지 못했어요.");
+      } finally {setBusy(false);}
     }}>
-      <p className="muted">사무실 공통으로 기록하는 서비스별 접근 범위입니다. 각 서비스의 계정 연결 상태와 권한은 연결 설정에서 확인할 수 있어요.</p>
+      <p className="muted">사무실 설정과 직원별 앱 권한 중 더 제한적인 범위를 적용합니다. 앱은 실행 기기의 AI 계정에도 연결되어 있어야 합니다.</p>
+      <p className="small muted">Claude와 Codex 행은 각 AI의 연결 앱 사용 범위입니다. 일반 텍스트 업무에는 별도의 AI 실행 권한이 적용됩니다. 현재 Bridge의 앱 자동 실행은 Codex에서 지원합니다.</p>
       <table className="yc-permission-table"><thead><tr><th scope="col">서비스</th><th scope="col">접근 범위</th></tr></thead><tbody>
-      {Object.entries(SERVICES).map(([id,label])=>{
-        const k=id as keyof typeof SERVICES;
-        return <tr key={id}><th scope="row">{label}</th><td><select aria-label={label+" 접근 범위"} disabled={busy||!admin||!record} value={(draft??record?.permissions)?.[k]??"none"} onChange={e=>setDraft({...draft??record?.permissions,[k]:e.target.value as Permission})}>
-          {Object.entries(accessLevels).map(([value,text])=><option key={value} value={value}>{text}</option>)}
-        </select></td></tr>;
-      })}
+      {(Object.keys(SERVICES) as (keyof typeof SERVICES)[]).map(key=>
+        <tr key={key}><th scope="row">{SERVICES[key]}</th><td>
+          <select aria-label={SERVICES[key]+" 접근 범위"} disabled={busy||!admin||!saved||demo}
+            value={servicePermission({...saved,...draft},key)}
+            onChange={e=>setDraft({...draft,[key]:e.target.value as Permission})}>
+            {Object.entries(accessLevels).map(([value,text])=><option key={value} value={value}>{text}</option>)}
+          </select>
+        </td></tr>
+      )}
       </tbody></table>
-      {admin&&<div><button type="submit" className="btn-s primary" disabled={busy||!draft}>서비스 범위 저장</button></div>}
+      {admin&&<div><button type="submit" className="btn-s primary" disabled={busy||!saved||demo||!Object.keys(draft).length}>서비스 범위 저장</button></div>}
       {message&&<span role="status">{message}</span>}
     </form>
   </section>;

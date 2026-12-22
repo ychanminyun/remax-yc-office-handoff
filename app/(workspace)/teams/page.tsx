@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useDistrict } from "../../street/use-building-layout";
 import { TeamCreation } from "../../../workspace/team-creation";
+import { TeamServicePolicy } from "../../../workspace/connection-manager";
 import { TeamWidgets } from "../../../workspace/team-widgets";
 import {ExecutionPolicyPanel} from "../../../workspace/execution-policy-panel";
 import { inDemo } from "../../../demo-view";
 import { useHumanUsers } from "../../../workspace/human-users";
 import { PageHead } from "../../../workspace/ui";
-import { officeTabLabel, refreshDirectory, SERVICES, teamApi, useDirectory, type DirectoryTeam, type Permission } from "../../../workspace/team-directory";
+import { officeTabLabel, teamApi, useDirectory, type DirectoryTeam } from "../../../workspace/team-directory";
 
 type LoginKey = { id: string; team: string; label: string };
 const demoKeys: LoginKey[] = [
@@ -140,53 +141,27 @@ function TeamLogin({ team, keys, update, demo }: {
   </div>;
 }
 
-function TeamPermissions({ team }: { team: Office }) {
-  const [perms, setPerms] = useState(team.permissions);
-  const [status, setStatus] = useState("");
-  const [busy, setBusy] = useState(false);
-  return <div className="team-widget-stack">
-    {team.id !== "hq" && <form className="team-settings-form" onSubmit={async event => {
-      event.preventDefault();
-      if (busy) return;
-      setBusy(true);
-      try {
-        if (!inDemo()) { await teamApi("permissions", { id: team.id, permissions: perms }); await refreshDirectory(); }
-        setStatus("팀 연동 권한을 저장했어요.");
-      } catch (error) { setStatus(error instanceof Error ? error.message : "저장할 수 없어요."); }
-      finally { setBusy(false); }
-    }}>
-      {Object.entries(SERVICES).map(([id, name]) => <label key={id}>{name}
-        <select aria-label={name} value={perms[id as keyof typeof SERVICES] ?? "none"}
-          onChange={event => setPerms({ ...perms, [id]: event.target.value as Permission })}>
-          <option value="none">허용 안 함</option><option value="read">읽기</option><option value="write">읽기·쓰기</option>
-        </select>
-      </label>)}
-      <button className="btn-s primary" disabled={busy}>권한 저장</button>
-    </form>}
-    {status && <p role="status">{status}</p>}
-    <Link className="btn-s" href={"/connections?team=" + encodeURIComponent(team.id)}>연결센터 열기</Link>
-  </div>;
-}
-
 export default function TeamsPage() {
   const teams = useDirectory();
   const { users, error, demo } = useHumanUsers(true);
   const [keys, setKeys] = useState<LoginKey[]>();
   const [keyError, setKeyError] = useState("");
-  function setId(team:string) {
-    const url = new URL(window.location.href);
-    url.searchParams.set("team",team);
-    url.hash = "";
-    window.history.pushState(window.history.state,"",url);
-  }
+  const router = useRouter();
   const buildings = useDistrict(), query = useSearchParams();
   const id = query.get("team") ?? "yt";
+
+  function officeSettingsHref(team: string, section = "") {
+    const params = new URLSearchParams(query.toString());
+    params.set("team", team);
+    return `/teams?${params.toString()}${section}`;
+  }
   const hq: Office = { id: "hq", name: officeTabLabel("hq"), template: "yt", config: {}, permissions: {} };
   const offices = [hq, ...teams];
   const selected = offices.find(team => team.id === id);
   useEffect(() => {
-    if (!selected || location.hash !== "#team-widget-permissions") return;
-    const frame = requestAnimationFrame(() => document.getElementById("team-widget-permissions")?.scrollIntoView());
+    if (!selected || !["#team-widget-permissions", "#team-widget-login"].includes(location.hash)) return;
+    const section = location.hash.slice(1);
+    const frame = requestAnimationFrame(() => document.getElementById(section)?.scrollIntoView({ block: "nearest" }));
     return () => cancelAnimationFrame(frame);
   }, [selected?.id]);
   const currentBuilding = buildings.find(building => building.floors.some(floor => floor.id === query.get("fromTeam")));
@@ -210,7 +185,7 @@ export default function TeamsPage() {
   }
   return <main className="page"><PageHead title="팀 추가"/>
     <TeamWidgets widgets={{
-      create: <TeamCreation buildings={buildings} initialBuilding={query.get("building") ?? currentBuilding?.id ?? "exchange"} onCreated={setId}/>,
+      create: <TeamCreation buildings={buildings} initialBuilding={query.get("building") ?? currentBuilding?.id ?? "exchange"} onCreated={team => router.push(officeSettingsHref(team), { scroll: false })}/>,
       offices: <div className="team-widget-stack">
         <div className="team-card-list">{offices.map(team => {
           const building = buildings.find(item => item.floors.some(floor => floor.id === team.id));
@@ -218,17 +193,15 @@ export default function TeamsPage() {
           return <article key={team.id} className="team-office-card" data-selected={team.id === id}>
             {building && <small>{building.name} · {building.floors.findIndex(floor => floor.id === team.id) + 1}층</small>}
             <div className="team-office-card-title">
-              <strong>{officeTabLabel(team.id)}</strong>
-              <button type="button" className="btn-s team-shield" data-configured={configured} aria-pressed={team.id === id}
-                aria-label={officeTabLabel(team.id) + " 로그인 및 연동 권한"}
-                onClick={() => {
-                  setId(team.id);
-                  requestAnimationFrame(() => {
-                    const login = document.querySelector("#team-widget-login");
-                    login?.scrollIntoView({ block: "nearest" });
-                    login?.querySelector("input")?.focus({ preventScroll: true });
-                  });
-                }}><Shield/> 로그인 및 연동 권한</button>
+              <Link className="team-office-name" href={officeSettingsHref(team.id)} scroll={false}
+                aria-current={team.id === id ? "true" : undefined}>
+                <strong>{officeTabLabel(team.id)}</strong>
+              </Link>
+              <Link className="btn-s team-shield" data-configured={configured}
+                href={officeSettingsHref(team.id, "#team-widget-login")}
+                aria-label={officeTabLabel(team.id) + " 로그인 및 연동 권한"}>
+                <Shield/> 로그인 및 연동 권한
+              </Link>
             </div>
             <small className="team-key-status" data-configured={configured}>{configured === undefined ? (keyError ? "비밀번호 상태 확인 불가" : "확인 중") : configured ? "비밀번호 설정됨" : "비밀번호 미설정"}</small>
             {loginSummary(team.id)}
@@ -241,7 +214,8 @@ export default function TeamsPage() {
         : selected && <TeamLogin key={selected.id} team={selected} keys={keys.filter(item => item.team === selected.id)} update={updateKeys} demo={demo}/>,
       permissions: selected && <div className="stack" key={selected.id}>
         <ExecutionPolicyPanel team={selected.id} scope="team"/>
-        <TeamPermissions team={selected}/>
+        <TeamServicePolicy team={selected.id} admin/>
+        <Link className="btn-s" href={"/connections?team=" + encodeURIComponent(selected.id)}>연결센터 열기</Link>
       </div>,
     }}/>
   </main>;

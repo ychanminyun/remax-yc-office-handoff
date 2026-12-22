@@ -2,21 +2,14 @@
 import {useEffect,useRef,useState} from "react";
 import {pluginLink,requestedApps,type Service} from "./app-requests";
 import "./app-request-dialog.css";
+import {checkAppStatus, type AppConnectionState} from "./app-connection-status";
 
 const labels = {
   ready:"연결됨", missing:"연결 필요", restricted:"사용 제한", unknown:"상태 확인 불가"
 };
-type State = keyof typeof labels;
-type Row = {name:Service; state:State};
+type Row = {name:Service; state:AppConnectionState};
 async function check(name:Service):Promise<Row>{
-  try {
-    const res=await fetch("http://127.0.0.1:37881/app-status?name="+encodeURIComponent(name),{
-      cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(17000)
-    });
-    const state=res.ok?(await res.json()).state:null;
-    if(typeof state==="string" && Object.hasOwn(labels,state)) return {name,state:state as State};
-  } catch { /* Older or unavailable local Bridge. */ }
-  return {name,state:"unknown"};
+  return {name,state:await checkAppStatus(name)};
 }
 
 export function useAppRequests(){

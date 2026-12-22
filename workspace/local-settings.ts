@@ -18,6 +18,15 @@ export function localCandidates(rooms: Room[], live:Set<string>) {
 }
 
 const work=new Map<string,Promise<number>>();
+const pendingNotices=new Set<string>();
+
+export function takeLocalSyncNotice(teams: string[]): boolean {
+  let hasNotice=false;
+  for(const team of teams){
+    if(pendingNotices.delete(team))hasNotice=true;
+  }
+  return hasNotice;
+}
 export function syncLocal(team:string):Promise<number>{
   if(sharePreview || inDemo() || typeof window==="undefined")return Promise.resolve(0);
   const pending=work.get(team);
@@ -39,8 +48,11 @@ async function upload(team:string){
   if(!list.length)return 0;
   let conflicts=0;
   for(const item of list){
-    const result=await teamApi<{conflict:boolean}>("local-settings?"+new URLSearchParams({team}),item);
-    if(result.conflict)conflicts++;
+    const result=await teamApi<{archived:boolean}>("local-settings?"+new URLSearchParams({team}),item);
+    if(result.archived){
+      pendingNotices.add(team);
+      conflicts++;
+    }
   }
   return conflicts;
 }

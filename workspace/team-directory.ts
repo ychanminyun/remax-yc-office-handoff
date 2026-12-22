@@ -14,9 +14,9 @@ export const BUILT_INS = {
   yt:{label:"이지현 사무실",short:"YT",agentId:"video"},
   kr:{label:"이경은 사무실",short:"KR",agentId:"design"},
 };
-export const SERVICES = {claude:"Claude",chatgpt:"ChatGPT (Codex)",notion:"Notion",gmail:"Gmail",drive:"Google Drive",dropbox:"Dropbox"};
-export type Permission = "none"|"read"|"write";
-export type DirectoryTeam = {id:Exclude<OfficeId,"hq">;name:string;template:"yt"|"kr";config:Record<string,unknown>;permissions:Partial<Record<keyof typeof SERVICES,Permission>>};
+export { SERVICES, type Permission } from "./service-permissions";
+import type { ServicePermissions } from "./service-permissions";
+export type DirectoryTeam = {id:Exclude<OfficeId,"hq">;name:string;template:"yt"|"kr";config:Record<string,unknown>;permissions:ServicePermissions};
 const empty:DirectoryTeam[]=[];
 let teams=empty;
 const subscribers=new Set<()=>void>();

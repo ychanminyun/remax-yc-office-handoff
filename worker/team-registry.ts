@@ -1,3 +1,4 @@
+import { SERVICES } from "../workspace/service-permissions";
 import { syncLocalSettings } from "./local-settings";
 import { officeHandoff } from "./office-handoff";
 import { entrySchema, officeEntry, renameOffice } from "./office-entry";
@@ -33,7 +34,7 @@ interface Statement {
   run(): Promise<unknown>;
 }
 export interface Database { prepare(sql:string):Statement; exec(sql:string):Promise<unknown>; batch(sql:Statement[]):Promise<unknown> }
-type Env = AuthEnv & NotionShortsEnv & NotionUploadEnv & {DB?:Database; BUCKET?:R2Bucket; OFFICE_SETTINGS_IMPORT?:string; OFFICE_OWNER_BOOTSTRAP_SHA256?:string};
+type Env = AuthEnv & NotionShortsEnv & NotionUploadEnv & {DB?:Database; BUCKET?:R2Bucket; OFFICE_SETTINGS_IMPORT?:string};
 type TeamRow = {id:string; name:string; template:"yt"|"kr"; config:string; permissions:string};
 type TeamSession = {id:string; keyId:string; name:string; template:"admin"|"yt"|"kr"};
 const workspaceSchema = [
@@ -144,7 +145,7 @@ export async function endPasswordSession(req:Request,env:Env) {
   return sessionCookie(req,"",0);
 }
 const reply=(data:unknown,status=200,headers:Record<string,string>={})=>Response.json(data,{status,headers:{"Cache-Control":"no-store",...headers}});
-const services=["claude","chatgpt","notion","gmail","drive","dropbox"];
+
 export async function teamRegistry(req:Request,env:Env) {
   const url=new URL(req.url);
   if(!url.pathname.startsWith("/api/teams/"))return null;
@@ -164,17 +165,13 @@ export async function teamRegistry(req:Request,env:Env) {
     try { return JSON.parse(body) as Record<string,unknown>; } catch { return null; }
   };
   const localOwner=!env.OFFICE_SITES_ADMIN_HASH && !env.GOOGLE_CLIENT_ID && ["localhost","127.0.0.1","[::1]"].includes(url.hostname);
-  const ownerHash = env.OFFICE_OWNER_BOOTSTRAP_SHA256 ?? "";
-  const remoteOwner = /^[a-f0-9]{64}$/.test(ownerHash);
   if(route==="owner" && req.method==="GET"){
     const key=await db.prepare("SELECT id FROM office_keys WHERE team='hq' LIMIT 1").first();
-    return reply({setup:(localOwner || remoteOwner) && !key,available:!!key});
+    return reply({setup:localOwner && !key,available:!!key});
   }
-  if(route==="owner" && req.method==="POST" && (localOwner || remoteOwner)){
+  if(route==="owner" && req.method==="POST" && localOwner){
     const {label,password}=await passwordRequest() ?? {};
     if(typeof label!=="string" || !label.trim() || label.length>60 || typeof password!=="string" || !password)return reply({error:"로그인 이름과 비밀번호를 입력하세요."},400);
-    if (!localOwner && (password.length > 256 || await sha(password) !== ownerHash))
-      return reply({error:"관리자 초기 설정 코드를 확인해 주세요."},403);
     const salt=crypto.randomUUID();
     const created=await db.prepare("INSERT INTO office_keys(id,team,label,salt,digest) SELECT 'local-owner','hq',?,?,? WHERE NOT EXISTS (SELECT 1 FROM office_keys WHERE team='hq') ON CONFLICT DO NOTHING RETURNING id").bind(label.trim(),salt,await derive(password,salt)).first();
     return created?reply({ok:true},201):reply({error:"이미 관리자가 등록되어 있어요."},409);
@@ -366,7 +363,7 @@ export async function teamRegistry(req:Request,env:Env) {
       : await db.prepare("UPDATE office_agent_profiles SET profile=?,version=version+1 WHERE team=? AND agent=? AND version=? RETURNING version").bind(JSON.stringify(context),team,agent,input.version).first<{version:number}>();
     return row ? reply({ context, version: row.version }) : reply({error:"다른 기기에서 먼저 저장했어요. 작성한 내용을 복사한 뒤 프로필을 다시 열어 주세요."}, 409);
   }
-  if (["execution-policy","office-access","office-jobs","office-tools","office-calendar","office-roster","office-staff","office-deadlines","office-job-counts","approval-requests","card-approvals","office-lounge","office-canvas","office-board-links"].includes(route)) {
+  if (["execution-policy","office-app-access","office-access","office-jobs","office-tools","office-calendar","office-roster","office-staff","office-deadlines","office-job-counts","approval-requests","card-approvals","office-lounge","office-canvas","office-board-links"].includes(route)) {
     const identity = await db.prepare("SELECT label FROM office_keys WHERE id=?").bind(member.keyId).first<{label:string}>();
     const display = identity?.label ?? "";
     const actor = identity ? { admin, team:own, key:"key:" + member.keyId,
@@ -508,6 +505,12 @@ export async function teamRegistry(req:Request,env:Env) {
     if(hasSnapshot && results[0]?.results?.[0]?.revision !== revision) return reply({error:"다른 화면에서 사무실이 바뀌었어요. 최신 사무실에서 다시 시도해 주세요."},409);
     return reply({ok:true,revision});
   }
+  if (route === "permissions" && req.method === "GET") {
+    const team = url.searchParams.get("team");
+    if (!isFloorId(team) || (!admin && team !== own)) return reply({error:"이 사무실에 접근할 권한이 없어요."},403);
+    const row = await db.prepare("SELECT permissions FROM office_teams WHERE id=?").bind(team).first<{permissions:string}>();
+    return row ? reply(JSON.parse(row.permissions)) : reply({error:"팀을 찾을 수 없어요."},404);
+  }
   if(!admin)return reply({error:"관리자 로그인이 필요해요."},403);
   if(req.method==="GET" && route==="keys")return reply((await db.prepare("SELECT id,team,label FROM office_keys ORDER BY rowid").all()).results);
   if(req.method!=="POST")return reply({error:"지원하지 않는 요청이에요."},405);
@@ -581,10 +584,15 @@ export async function teamRegistry(req:Request,env:Env) {
     db.prepare("DELETE FROM office_chatgpt_links WHERE key_id IN (SELECT id FROM office_keys WHERE team=? AND id=?)").bind(team.id,String(v.key)),
     db.prepare("DELETE FROM office_keys WHERE team=? AND id=?").bind(team.id,String(v.key)),
   ]);return reply({ok:true});}
-  if(route==="permissions" && team.id!=="hq"){
-    const permissions=Object.fromEntries(services.map(s=>[s,["read","write"].includes(v.permissions?.[s])?v.permissions[s]:"none"]));
-    await db.prepare("UPDATE office_teams SET permissions=? WHERE id=?").bind(JSON.stringify(permissions),team.id).run();
-    return reply({ok:true});
+  if(route==="permissions"){
+    const incoming = v.permissions;
+    if (!incoming || typeof incoming !== "object" || Array.isArray(incoming) ||
+        Object.entries(incoming).some(([key,value]) => !Object.hasOwn(SERVICES,key) || (value!=="none" && value!=="read" && value!=="write"))) {
+      return reply({error:"앱 권한 값을 확인하세요."},400);
+    }
+    const row = await db.prepare("UPDATE office_teams SET permissions=json_patch(permissions,?) WHERE id=? RETURNING permissions")
+      .bind(JSON.stringify(incoming),team.id).first<{permissions:string}>();
+    return row ? reply({ok:true,permissions:JSON.parse(row.permissions)}) : reply({error:"팀을 찾을 수 없어요."},404);
   }
   return reply({error:"찾을 수 없는 요청이에요."},404);
 }

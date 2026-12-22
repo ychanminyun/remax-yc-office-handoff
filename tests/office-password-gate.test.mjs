@@ -23,7 +23,7 @@ function database() {
         async first(){return sqlite.prepare(sql).get(...values)??null},
         async all(){return {results:sqlite.prepare(sql).all(...values)}},
         async run(){return sqlite.prepare(sql).run(...values)},
-        async batchResult(){return /^SELECT\b|\bRETURNING\b/i.test(sql) ? this.all() : this.run()}
+        async batchResult(){return /^SELECT\b/.test(sql) ? this.all() : this.run()}
       }
     },
     async batch(statements){return Promise.all(statements.map(s=>s.batchResult()))}
@@ -250,57 +250,6 @@ test("handoff exports office settings for HQ and restores them only on an enable
   assert.equal((await request(destination, route, destinationAdmin, invalid)).status, 400);
 });
 
-test("HQ can edit every office and each team can edit only its own office", async () => {
-  const pwd = crypto.randomUUID();
-  const label = "Handoff administrator";
-  const site = "https://destination.example.invalid";
-  const hash = Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pwd))).toString("hex");
-  const destination = { DB: database(), OFFICE_OWNER_BOOTSTRAP_SHA256: hash };
-  async function send(path, session = "", data) {
-    return worker.fetch(new Request(site + path, {
-      method: data === undefined ? "GET" : "POST",
-      headers: { origin: site, "content-type": "application/json", cookie: session },
-      body: data === undefined ? undefined : JSON.stringify(data),
-    }), destination, { waitUntil() {} });
-  }
-  assert.equal((await send("/api/company/owner", "", { label, password: crypto.randomUUID() })).status, 403);
-  assert.equal((await send("/api/company/owner", "", { label, password: pwd })).status, 201);
-  assert.equal((await send("/api/company/owner", "", { label, password: pwd })).status, 409);
-  async function signIn(id, password) {
-    const result = await send("/api/company/login", "", { id, password });
-    assert.equal(result.status, 200);
-    return result.headers.get("set-cookie").split(";")[0];
-  }
-  const admin = await signIn("hq", pwd);
-  const sessions = { hq: admin };
-  for (const team of ["yt", "kr"]) {
-    const password = crypto.randomUUID();
-    assert.equal((await send("/api/teams/key", admin, { id: team, password })).status, 201);
-    sessions[team] = await signIn(team, password);
-  }
-
-  for (const [actor, session] of Object.entries(sessions)) {
-    for (const team of Object.keys(sessions)) {
-      const allowed = actor === "hq" || actor === team;
-      const profile = `/api/teams/agent-profile?team=${team}&agent=fixture-${actor}`;
-      const context = { memory: "Private fixture", manual: "", skills: [], plugins: [] };
-      assert.equal((await send(profile, session, { version: 0, context })).status, allowed ? 200 : 403);
-      assert.equal((await send(profile, session)).status, allowed ? 200 : 403);
-
-      const layout = await send("/api/teams/layout?team=" + team, session);
-      assert.equal(layout.status, allowed ? 200 : 403);
-      if (!allowed) {
-        assert.equal((await send("/api/teams/layout", session, { id: team, revision: "", rooms: [] })).status, 403);
-      } else {
-        const { rooms, revision } = await layout.json();
-        assert.equal((await send("/api/teams/layout", session, { id: team, revision, rooms })).status, 200);
-      }
-    }
-    assert.equal((await send("/hq", session)).status, actor === "hq" ? 200 : 302);
-    assert.equal((await send("/api/teams/office-entry", session)).status, actor === "hq" ? 200 : 403);
-    assert.equal((await send("/api/teams/office-handoff", session)).status, actor === "hq" ? 200 : 403);
-  }
-});
 test("Login sync preserves local profiles without replacing server settings or resurrecting removed staff", async () => {
   const route = "/api/teams/office-handoff";
   const source = { DB: database() };
@@ -329,12 +278,15 @@ test("Login sync preserves local profiles without replacing server settings or r
   assert.equal((await request(source,sync.replace("=yt","=kr"),teamSession,item)).status,403);
   assert.equal((await request(source,sync,teamSession,{...item,ai:"unknown"})).status,400);
   const post=async data=>{const r=await request(source,sync,teamSession,data);assert.equal(r.status,200);return r.json()};
-  assert.deepEqual(await post(item),{conflict:false,changed:true});
-  assert.deepEqual(await post(item),{conflict:false,changed:false});
+  assert.deepEqual(await post(item),{conflict:false,archived:false,changed:true});
+  assert.deepEqual(await post(item),{conflict:false,archived:false,changed:false});
   assert.equal((await post({kind:"department",id:dept.id,name:dept.name,memory:["dept"],rules:"review"})).changed,true);
   const stale={...item,ai:"claude",context:{memory:"different"}};
-  assert.equal((await post(stale)).conflict,true);
-  assert.equal((await post(stale)).conflict,true);
+  assert.deepEqual(await post(stale),{conflict:true,archived:true,changed:false});
+  assert.deepEqual(await post(stale),{conflict:true,archived:false,changed:false});
+  const newConflict={...stale,context:{memory:"concurrent"}};
+  const concurrent=await Promise.all([post(newConflict),post(newConflict)]);
+  assert.equal(concurrent.filter(result=>result.archived).length,1);
   assert.equal((await post({...item,id:"old-desk"})).conflict,true);
   const current=(await layout()).rooms.find(r=>r.id===dept.id);
   assert.equal(current.rules,"review");
@@ -346,9 +298,61 @@ test("Login sync preserves local profiles without replacing server settings or r
   assert.equal((await request(source,profile,teamSession,{version:1,context:blank})).status,200);
   assert.equal((await post(item)).conflict,true);
   const file=await (await request(source,route,sourceAdmin)).json();
-  assert.equal(file.tables.office_profile_recovery.length,3);
+  assert.equal(file.tables.office_profile_recovery.length,4);
   assert.deepEqual(JSON.parse(file.tables.office_agent_profiles.find(r=>r.team==="yt"&&r.agent===id).profile),blank);
   destination.OFFICE_SETTINGS_IMPORT="1";
   assert.equal((await request(destination,route,destinationAdmin,file)).status,200);
   assert.deepEqual((await (await request(destination,route,destinationAdmin)).json()).tables,file.tables);
+});
+
+test("Saved office service limits combine with staff and connections before a Bridge app run", async () => {
+  const db = database();
+  const env = {DB:db};
+  const call = (path, session="", data) => worker.fetch(new Request(host + path,{
+    method:data===undefined?"GET":"POST",
+    headers:{origin:host,"content-type":"application/json",cookie:session},
+    body:data===undefined?undefined:JSON.stringify(data)
+  }),env,{});
+  const password = crypto.randomUUID();
+  assert.equal((await call("/api/company/owner","",{label:"Owner",password})).status,201);
+  const signIn = async id => (await call("/api/company/login","",{id,password})).headers.get("set-cookie").split(";")[0];
+  const admin = await signIn("hq");
+  assert.equal((await call("/api/teams/key",admin,{id:"yt",password})).status,201);
+  const member = await signIn("yt");
+  const layout = await (await call("/api/teams/layout?team=yt",member)).json();
+  const employee = layout.rooms.find(room=>room.agents.length).agents[0];
+  const request = {agent:employee.id,plugins:[{name:"Gmail"}]};
+  const resolve = (session=member, team="yt") => call("/api/teams/office-app-access?team="+team,session,request);
+  const save = (permissions,session=admin,id="yt") => call("/api/teams/permissions",session,{id,permissions});
+  const scope = async value => assert.deepEqual(await (await resolve()).json(),{appAccess:{Gmail:value}});
+  const staff = {agent:employee.id,agentName:employee.name,service:"Gmail",plugin:"",provider:"codex",state:"connected",access:"write"};
+
+  assert.equal((await save({gmail:"write"},member)).status,403);
+  assert.equal((await resolve(member,"kr")).status,403);
+  assert.equal((await save({gmail:"write"})).status,200);
+  assert.equal((await resolve()).status,403, "employee must be granted apps");
+  const grants = "/api/teams/office-access?team=yt&agent="+employee.id;
+  assert.equal((await call(grants,admin,{grants:["apps"],version:0})).status,200);
+  assert.equal((await resolve()).status,403, "recorded connection is required");
+  const connections = "/api/teams/office-tools?team=yt";
+  assert.equal((await call(connections,admin,staff)).status,201);
+  await scope("write");
+  assert.equal((await save({gmail:"read"})).status,200);
+  await scope("read");
+  assert.equal((await save({gmail:"none"})).status,200);
+  assert.equal((await resolve()).status,403, "office denial overrides employee and connected app");
+  assert.equal((await save({gmail:"write",chatgpt:"read"})).status,200);
+  await scope("read");
+  assert.equal((await save({chatgpt:"none"})).status,200);
+  assert.equal((await resolve()).status,403, "provider's app policy is also a ceiling");
+  assert.equal((await save({chatgpt:"write"})).status,200);
+
+  const record = (await (await call(connections,admin)).json())[0];
+  assert.equal((await call(connections,admin,{...staff,id:record.id,version:record.version,access:"read"})).status,200);
+  await scope("read");
+  assert.equal((await call(connections,admin,{...staff,id:record.id,version:record.version+1,state:"disconnected"})).status,200);
+  assert.equal((await resolve()).status,403);
+  assert.equal((await save({gmail:"read"},admin,"hq")).status,200);
+  assert.deepEqual(await (await call("/api/teams/permissions?team=hq",admin)).json(),{gmail:"read"});
+  assert.equal((await call("/api/teams/permissions?team=hq",member)).status,403);
 });

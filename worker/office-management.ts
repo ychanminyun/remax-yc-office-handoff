@@ -1,3 +1,4 @@
+import { officeAppAccess } from "./service-permissions";
 import {bridgeJobs} from "./bridge-jobs";
 import { isFloorId } from "../app/street/district";
 import { easternDateTime, easternTimestamp } from "../workspace/attendance";
@@ -72,6 +73,7 @@ export async function officeManagement(route:string, req:Request, db:Database, a
   const team = params.get("team") ?? (actor.admin && route !== "office-tools" ? "all" : actor.team);
   if (team !== "all" && !isFloorId(team)) return invalid();
   if (!actor.admin && team !== actor.team) return denied();
+  if (route === "office-app-access") return officeAppAccess(req,db,team);
   if (route === "execution-policy") return executionPolicyApi(req,db,team,actor,params);
   if (route === "office-deadlines") return officeDeadlines(req, db, team, actor.name);
   if (route === "office-job-counts") return officeJobCounts(req, db, team);
